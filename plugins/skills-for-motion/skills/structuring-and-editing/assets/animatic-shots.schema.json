@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Animatic shots",
+  "description": "Input contract for animatic_timing.py and for 'editorial_motion_builder.py animatic'. A shot gives start and end (seconds), or a duration (placed after the previous shot), or a whole number of frames with fps. The builder additionally needs image or frames_dir for each shot. animatic_timing.py can read the same shots straight from an EDL, OTIO or xmeml file with --cut.",
+  "type": "object",
+  "required": ["shots"],
+  "properties": {
+    "fps": {"type": ["string", "number"]},
+    "target_duration": {"type": "number", "exclusiveMinimum": 0, "description": "Seconds the finished sequence should run."},
+    "tolerance": {"type": "number", "minimum": 0, "description": "Allowed fraction of target_duration (default 0.05)."},
+    "max_concurrency": {"type": "integer", "minimum": 1},
+    "min_shot_frames": {"type": "integer", "minimum": 1},
+    "window_s": {"type": "number", "exclusiveMinimum": 0, "description": "Window for cuts-per-minute (default 10)."},
+    "uniform_cv": {"type": "number", "minimum": 0, "description": "Flag a rhythm whose shot-length coefficient of variation is below this (default 0.2) when there are at least 5 shots."},
+    "fast_median_s": {"type": "number", "exclusiveMinimum": 0, "description": "Flag a median shot shorter than this."},
+    "intended_pace": {"type": "string", "enum": ["accelerating", "decelerating", "steady"]},
+    "trend_threshold": {"type": "number", "minimum": 0, "description": "Natural-log change of shot length from start to end that counts as a trend (default 0.35, about 1.4x)."},
+    "dense_intensity": {"type": "number", "minimum": 0, "maximum": 1},
+    "dense_run_s": {"type": "number", "exclusiveMinimum": 0},
+    "min_contrast": {"type": "number", "minimum": 0, "maximum": 1},
+    "contrast_window_s": {"type": "number", "exclusiveMinimum": 0},
+    "rest_s": {"type": "number", "exclusiveMinimum": 0, "description": "A gap between events at least this long is a rest (default 0.8)."},
+    "max_run_s": {"type": "number", "exclusiveMinimum": 0, "description": "Longest stretch allowed without a rest."},
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "duration": {"type": "number", "exclusiveMinimum": 0},
+          "frames": {"type": "integer", "minimum": 1},
+          "purpose": {"type": "string"},
+          "group": {"type": "string"},
+          "label": {"type": "string"},
+          "image": {"type": "string", "description": "Builder only: still image for the shot."},
+          "frames_dir": {"type": "string", "description": "Builder only: folder of frames for the shot."},
+          "intensity": {"type": "number", "minimum": 0, "maximum": 1, "description": "Authored density or intensity of the shot, 0 to 1."},
+          "transition_in": {
+            "type": "object",
+            "properties": {
+              "type": {"type": "string", "description": "cut, dissolve, dip, wipe, match..."},
+              "duration": {"type": "number", "minimum": 0},
+              "relation": {"type": "string", "description": "What the transition preserves or changes: shape, position, colour, action, masking, camera, accumulation, type, medium."}
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "type": "array",
+      "description": "Authored motion tracks swept for simultaneous motion (start and end inclusive of start, exclusive of end; zero-length tracks are reported, not counted).",
+      "items": {"type": "object", "required": ["id", "start", "end"], "properties": {"id": {"type": "string"}, "start": {"type": "number", "minimum": 0}, "end": {"type": "number", "minimum": 0}}}
+    },
+    "events": {
+      "type": "array",
+      "description": "Information arrivals, accents, sound hits and other timed events for the phrase map. Cuts are added from the shots.",
+      "items": {"type": "object", "required": ["t"], "properties": {"t": {"type": "number", "minimum": 0}, "channel": {"type": "string"}, "weight": {"type": "number", "minimum": 0}}}
+    }
+  }
+}

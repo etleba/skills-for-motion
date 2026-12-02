@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Normalised cut list",
+  "description": "A cut read from an EDL, OpenTimelineIO or xmeml file by edit_interchange.py (or written by hand). Read by timecode_conform_lint.py, cut_diff.py and animatic_timing.py. Record ranges are whole frames at fps counted from the sequence start with the end exclusive; source ranges are absolute frame counts at the clip's src_fps with the end exclusive.",
+  "type": "object",
+  "required": ["cut_id", "fps", "tracks"],
+  "properties": {
+    "cut_id": {"type": "string", "minLength": 1, "description": "Version identity of this cut, for example sh_cut_v07."},
+    "title": {"type": "string"},
+    "source_format": {"type": "string", "enum": ["edl", "otio", "xmeml", "json"]},
+    "fps": {"type": ["string", "number"], "description": "Sequence rate: 24, 25, \"29.97\" or \"24000/1001\". Rational strings are exact."},
+    "drop_frame": {"type": "boolean"},
+    "start_tc": {"type": "string", "description": "Timecode shown at record frame 0."},
+    "start_frame": {"type": "integer", "minimum": 0, "description": "Absolute frame count of start_tc from 00:00:00:00."},
+    "duration": {"type": "integer", "minimum": 0},
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "items"],
+        "properties": {
+          "name": {"type": "string"},
+          "kind": {"type": "string", "enum": ["video", "audio"]},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "rec_in", "rec_out"],
+              "properties": {
+                "kind": {"type": "string", "enum": ["clip", "gap", "transition"]},
+                "id": {"type": "string", "minLength": 1, "description": "Shot or clip identity that survives versions; a shot_id in the editor's metadata is best, the clip name next."},
+                "id_source": {"type": "string", "enum": ["metadata", "name", "generated"]},
+                "name": {"type": "string"},
+                "media": {"type": "string", "description": "File path, URL or clip name of the referenced media."},
+                "reel": {"type": "string"},
+                "rec_in": {"type": "integer"},
+                "rec_out": {"type": "integer"},
+                "src_in": {"type": "integer", "minimum": 0},
+                "src_out": {"type": "integer", "minimum": 0},
+                "src_fps": {"type": ["string", "number"]},
+                "speed": {"type": "number", "minimum": 0, "description": "Source seconds per record second; 0.5 is half speed, 0 a freeze."},
+                "available_in": {"type": ["integer", "null"], "minimum": 0},
+                "available_out": {"type": ["integer", "null"], "minimum": 0},
+                "type": {"type": "string", "description": "Transition type: dissolve, wipe..., key."},
+                "from": {"type": ["string", "null"]},
+                "to": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "markers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rec"],
+        "properties": {
+          "name": {"type": "string"},
+          "rec": {"type": "integer"},
+          "duration": {"type": "integer", "minimum": 0},
+          "color": {"type": "string"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

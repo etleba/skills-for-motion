@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Look wedge spec",
+  "description": "Input to look_wedge.py plan. A wedge names the question it answers, the conditions it holds, and the axes it varies. Modes: grid (Cartesian product, level-balanced when limit cuts it), sweep (one or two axes, everything else held), lhs (Latin hypercube over ranges), select (covering subset of existing candidates).",
+  "type": "object",
+  "anyOf": [{"required": ["axes"]}, {"required": ["parameters"]}],
+  "properties": {
+    "question": {"type": "string", "minLength": 1, "description": "What the wedge must decide, e.g. how rough the varnish can get before the wood reads as plastic."},
+    "falsifier": {"type": "string", "description": "The observation that would reject the current look direction."},
+    "mode": {"enum": ["grid", "sweep", "lhs", "select"], "default": "grid"},
+    "held": {"type": "object", "description": "Conditions every cell shares: scene, light rig, camera, exposure, display transform, renderer settings. Look operations held here (exposure, tone, saturation) are applied by look_wedge.py apply."},
+    "axes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/axis"}
+    },
+    "parameters": {"type": "object", "description": "Older name for axes, accepted for grid plans."},
+    "limit": {"type": "integer", "minimum": 1, "description": "grid: largest number of cells to emit."},
+    "count": {"type": "integer", "minimum": 2, "description": "lhs: number of cells."},
+    "seed": {"type": "integer", "description": "lhs: random seed, recorded so the plan can be rebuilt."},
+    "k": {"type": "integer", "minimum": 1, "description": "select: number of candidates to keep."},
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "params"],
+        "properties": {
+          "id": {"type": "string"},
+          "params": {"type": "object", "additionalProperties": {"type": "number"}}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"mode": {"const": "lhs"}}, "required": ["mode"]},
+     "then": {"required": ["count"], "properties": {"axes": {"additionalProperties": {"$ref": "#/$defs/range"}}}}},
+    {"if": {"properties": {"mode": {"const": "select"}}, "required": ["mode"]},
+     "then": {"required": ["candidates", "k"], "properties": {"axes": {"additionalProperties": {"$ref": "#/$defs/range"}}}}},
+    {"if": {"properties": {"mode": {"const": "sweep"}}, "required": ["mode"]},
+     "then": {"required": ["held"], "properties": {"axes": {"maxProperties": 2}}}}
+  ],
+  "$defs": {
+    "range": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {"min": {"type": "number"}, "max": {"type": "number"}, "scale": {"enum": ["linear", "log"]}}
+    },
+    "axis": {
+      "oneOf": [
+        {"type": "array", "minItems": 1},
+        {"type": "object", "required": ["values"], "properties": {"values": {"type": "array", "minItems": 1}}},
+        {"type": "object", "required": ["min", "max", "steps"],
+         "properties": {"min": {"type": "number"}, "max": {"type": "number"}, "steps": {"type": "integer", "minimum": 2},
+                        "scale": {"enum": ["linear", "log"]}}},
+        {"type": "object", "required": ["centre", "step", "steps_each_side"],
+         "properties": {"centre": {"type": "number"}, "step": {"type": "number", "exclusiveMinimum": 0},
+                        "steps_each_side": {"type": "integer", "minimum": 1}}},
+        {"type": "object", "required": ["min", "max"], "not": {"anyOf": [{"required": ["steps"]}, {"required": ["values"]}]},
+         "properties": {"min": {"type": "number"}, "max": {"type": "number"}, "scale": {"enum": ["linear", "log"]}}}
+      ]
+    }
+  }
+}

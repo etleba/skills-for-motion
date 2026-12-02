@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Colour script plan",
+  "description": "A beat-by-beat colour plan for a strip, sequence or reel. Read by scripts/colour_script.py plan and compare. Key, chroma and hue are Oklab/OkLCh.",
+  "type": "object",
+  "required": ["beats"],
+  "properties": {
+    "accent": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The reserved focal colour; beats opt in with accent: true."},
+    "motifs": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Named colours whose returns should be tracked."},
+    "drift": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {"type": "integer", "minimum": 0},
+        "to": {"type": "integer", "minimum": 0},
+        "channel": {"enum": ["key", "chroma", "temperature"]},
+        "direction": {"enum": ["lighter", "darker", "more", "less", "warmer", "cooler"]}
+      },
+      "description": "A gradual change the audience should only slowly notice, from beat index to beat index."
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "duration": {"type": "integer", "minimum": 1, "description": "Frames; compare maps beats onto frames by these."},
+          "key": {"oneOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"enum": ["low", "mid", "high"]}]},
+          "chroma": {"type": "number", "minimum": 0, "maximum": 0.4},
+          "temperature": {"oneOf": [{"enum": ["warm", "cool", "neutral"]}, {"type": "number", "description": "Hue in degrees."}]},
+          "neutral": {"type": "boolean", "description": "A neutral passage: chroma stays near zero."},
+          "rest": {"type": "boolean", "description": "A quieter interval that lets later changes regain contrast."},
+          "accent": {"oneOf": [{"type": "boolean"}, {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}]},
+          "departure": {"type": "boolean", "description": "A motivated break from the established baseline."},
+          "lasting": {"type": "boolean", "description": "The departure becomes the new state instead of returning."},
+          "intent": {"type": "string", "description": "What the beat's colour has to do: the story or attention reason."}
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "accent": "#e8432e",
+      "motifs": {"lamp": "#f2b134"},
+      "drift": {"from": 3, "to": 6, "channel": "temperature", "direction": "cooler"},
+      "beats": [
+        {"name": "home", "duration": 48, "key": 0.62, "chroma": 0.07, "temperature": "warm", "intent": "safety, the lamp's world"},
+        {"name": "call", "duration": 24, "key": 0.55, "chroma": 0.08, "temperature": "warm", "accent": true, "intent": "the phone is the first red"},
+        {"name": "breath", "duration": 24, "key": 0.5, "neutral": true, "rest": true, "intent": "let the news land"},
+        {"name": "street", "duration": 36, "key": 0.45, "chroma": 0.06, "temperature": 50},
+        {"name": "station", "duration": 36, "key": 0.42, "chroma": 0.06, "temperature": 0},
+        {"name": "platform", "duration": 36, "key": 0.38, "chroma": 0.06, "temperature": "cool"},
+        {"name": "train", "duration": 48, "key": 0.3, "chroma": 0.06, "temperature": 260},
+        {"name": "arrival", "duration": 24, "key": 0.75, "chroma": 0.14, "temperature": "warm", "departure": true, "lasting": true, "accent": true, "intent": "the colour comes back changed"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Particle Lifecycle and Population Contract",
+  "type": "object",
+  "required": ["system_id", "duration", "lifetime"],
+  "properties": {
+    "system_id": {"type": "string", "minLength": 1},
+    "duration": {"type": "number", "exclusiveMinimum": 0},
+    "lifetime": {"type": "number", "exclusiveMinimum": 0},
+    "sample_fps": {"type": "number", "exclusiveMinimum": 0},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "id_prefix": {"type": "string", "minLength": 1},
+    "rate": {"type": "number", "minimum": 0},
+    "rates": {"type": "array", "items": {"$ref": "#/$defs/rate"}},
+    "bursts": {"type": "array", "items": {"$ref": "#/$defs/burst"}},
+    "max_population": {"type": "integer", "minimum": 0},
+    "initial_velocity_model": {"type": "string", "minLength": 1},
+    "force_fields": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "collision_policy": {"type": "string", "minLength": 1},
+    "render_representation": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "rate": {
+      "type": "object",
+      "required": ["start", "end", "rate"],
+      "properties": {
+        "start": {"type": "number", "minimum": 0},
+        "end": {"type": "number", "exclusiveMinimum": 0},
+        "rate": {"type": "number", "minimum": 0},
+        "phase": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+        "lifetime": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "burst": {
+      "type": "object",
+      "required": ["time", "count"],
+      "properties": {
+        "time": {"type": "number", "minimum": 0},
+        "count": {"type": "integer", "minimum": 0},
+        "lifetime": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    {"required": ["rate"]},
+    {"required": ["rates"]},
+    {"required": ["bursts"]}
+  ],
+  "additionalProperties": false
+}

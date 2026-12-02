@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions, ideas and show-and-tell
+    url: https://github.com/etleba/skills-for-motion/discussions
+    about: How do I use a skill, which skill fits my job, or look what I made with these skills. Discussions are the place for these, not the issue tracker.
+  - name: Report a security vulnerability (private)
+    url: https://github.com/etleba/skills-for-motion/security/advisories/new
+    about: Do not open a public issue for a vulnerability. Use private vulnerability reporting under the Security tab.

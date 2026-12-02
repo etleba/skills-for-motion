@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulation Cache Contract",
+  "type": "object",
+  "required": ["cache_id", "source_scene", "solver", "solver_version", "fps", "frame_start", "frame_end", "files"],
+  "properties": {
+    "cache_id": {"type": "string", "minLength": 1},
+    "source_scene": {"type": "string", "minLength": 1},
+    "solver": {"type": "string", "minLength": 1},
+    "solver_version": {"type": "string", "minLength": 1},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "frame_start": {"type": "integer"},
+    "frame_end": {"type": "integer"},
+    "substeps": {"type": "integer", "minimum": 1},
+    "storage_mode": {"enum": ["per-frame", "container"]},
+    "base_dir": {"type": "string"},
+    "verify_files": {"type": "boolean"},
+    "size_outlier_ratio": {"type": "number", "exclusiveMinimum": 1},
+    "dependency_snapshot": {"type": "object"},
+    "current_dependencies": {"type": "object"},
+    "files": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fileEntry"}},
+    "restart_checkpoint": {"$ref": "#/$defs/restart"}
+  },
+  "$defs": {
+    "fileEntry": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "path": {"type": "string", "minLength": 1},
+            "frame": {"type": "integer"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "restart": {
+      "type": "object",
+      "required": ["frame", "state_fields"],
+      "properties": {
+        "frame": {"type": "integer"},
+        "state_fields": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

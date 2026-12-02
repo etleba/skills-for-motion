@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exploration matrix",
+  "description": "Input contract for exploration_matrix.py plan and mutate: the design axes of an exploration (each marked structural or cosmetic), the narrative and delivery conditions every candidate must meet, and the territories and operations of a mutation round.",
+  "type": "object",
+  "properties": {
+    "subject": { "type": "string" },
+    "axes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "levels"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "class": { "enum": ["structural", "cosmetic"], "description": "structural changes a governing idea (proportion, silhouette, causal model, camera logic, timing); cosmetic changes appearance only." },
+          "levels": { "type": "array", "minItems": 1, "items": { "type": ["string", "number"] } }
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Conditions every candidate must be shown under: neutral, acting, action, crowd, extreme camera, smallest size, alternate format."
+    },
+    "base": { "type": "object", "description": "Held level of each axis; defaults to the first level." },
+    "limit": { "type": "integer", "minimum": 1, "description": "Most variants to keep; a covering subset is chosen when the full set is larger." },
+    "include_cosmetic": { "type": "boolean", "description": "Also expand cosmetic axes (default false: they stay at their base level)." },
+    "territories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "fragments": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "operations": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "rounds": { "type": "integer", "minimum": 1 }
+  }
+}

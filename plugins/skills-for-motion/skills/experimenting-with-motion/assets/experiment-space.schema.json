@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment space",
+  "description": "Input of experiment_design.py design: the factors to vary, their levels or ranges, and the kind of design.",
+  "type": "object",
+  "required": ["parameters"],
+  "additionalProperties": false,
+  "properties": {
+    "design": {"enum": ["grid", "random", "lhs", "stratified", "oat", "factorial", "fractional", "morris", "stress"],
+      "description": "grid: every combination (values lists or min/max/steps). random and lhs: `samples` points. stratified: lhs, balanced over listed values. oat: one at a time around the defaults. factorial: every combination of 2 or more levels. fractional: a two-level half fraction with a generator. morris: elementary-effect trajectories. stress: each factor at multiples of its default."},
+    "seed": {"type": "integer", "minimum": 0},
+    "limit": {"type": "integer", "minimum": 1, "description": "grid points kept at most"},
+    "allow_truncate": {"type": "boolean", "description": "when a grid exceeds the limit, keep an evenly spaced subset instead of refusing"},
+    "samples": {"type": "integer", "minimum": 2, "description": "points for random, lhs and stratified"},
+    "replicates": {"type": "integer", "minimum": 1, "maximum": 50, "description": "renders per design point, each with its own seed parameter"},
+    "factors": {"type": "array", "items": {"type": "string"}, "description": "parameters that are factors in a factorial or fractional design; the rest stay at their defaults"},
+    "generator": {"type": "string", "pattern": "^[A-Za-z0-9_]+=[A-Za-z0-9_]+(\\*[A-Za-z0-9_]+)+$", "description": "fractional design: the last factor equals the product of the named ones, for example D=A*B*C"},
+    "trajectories": {"type": "integer", "minimum": 1, "description": "morris trajectories"},
+    "levels": {"type": "integer", "minimum": 2, "description": "morris grid levels"},
+    "unit": {"enum": ["render", "frame", "viewer"], "description": "what counts as one independent observation when the results are analysed"},
+    "interacting": {"type": "array", "items": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+      "description": "stress: sets of parameters whose extreme stress factors are combined"},
+    "parameters": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "array", "minItems": 1, "description": "explicit values; the middle one is the default"},
+          {"type": "object", "required": ["values"], "additionalProperties": false, "properties": {
+            "values": {"type": "array", "minItems": 1}, "default": {}, "unit": {"type": "string"}}},
+          {"type": "object", "required": ["min", "max"], "additionalProperties": false, "properties": {
+            "min": {"type": "number"}, "max": {"type": "number"}, "default": {"type": "number"},
+            "steps": {"type": "integer", "minimum": 2}, "scale": {"enum": ["linear", "log"]},
+            "integer": {"type": "boolean"}, "unit": {"type": "string"},
+            "stress_factors": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}}}}
+        ]
+      }
+    }
+  }
+}

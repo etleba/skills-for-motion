@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lens and focus plan",
+  "description": "Input for scripts/focus_and_shutter.py focus-pull: the lens, frame, keyed focus distance and f-number, and the subjects whose blur must be judged through the rack. Distances are metres; focal length and filmback are millimetres; blur limits are pixels in the delivered frame.",
+  "type": "object",
+  "required": ["lens", "frame", "focus_keys", "subjects"],
+  "properties": {
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "end_time": {"type": "number"},
+    "lens": {
+      "type": "object",
+      "required": ["focal_mm"],
+      "properties": {
+        "focal_mm": {"type": "number", "exclusiveMinimum": 0},
+        "f_number": {"type": "number", "exclusiveMinimum": 0},
+        "filmback_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "gate_fit": {"enum": ["horizontal", "vertical", "fill", "overscan", "auto"]}
+      },
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {"width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}},
+      "additionalProperties": false
+    },
+    "focus_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+    "f_number_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+    "readable_blur_px": {"type": "number", "exclusiveMinimum": 0},
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "anyOf": [{"required": ["distance_m"]}, {"required": ["distance_keys"]}],
+        "properties": {
+          "id": {"type": "string"},
+          "distance_m": {"type": "number", "exclusiveMinimum": 0},
+          "distance_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+          "essential": {"type": "boolean", "description": "action, text or boundaries the viewer must read"},
+          "readable_blur_px": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "key": {
+      "type": "object",
+      "required": ["time", "value"],
+      "properties": {
+        "time": {"type": "number"},
+        "value": {"type": "number", "exclusiveMinimum": 0},
+        "easing": {"enum": ["linear", "smoothstep", "ease-in-out", "hold"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}

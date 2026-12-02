@@ -1,0 +1,51 @@
+{
+  "name": "Example: brand sting, 6 s at 25 fps",
+  "deliverables": [
+    {
+      "id": "master",
+      "notes": "Archive and broadcast master with straight alpha for the edit",
+      "path": "08-delivery/sting_master_4444.mov",
+      "container": ["mov"],
+      "video_codec": ["prores"],
+      "prores_profile": "4444",
+      "width": 1920,
+      "height": 1080,
+      "rate": "25",
+      "frames": 150,
+      "pix_fmt": ["yuva444p10le", "yuva444p12le"],
+      "alpha": true,
+      "audio": false,
+      "colour": {"primaries": "bt709", "transfer": "bt709", "matrix": "bt709"}
+    },
+    {
+      "id": "web",
+      "notes": "Web and social cut with the mix",
+      "path": "08-delivery/sting_1080p.mp4",
+      "container": ["mp4"],
+      "video_codec": ["h264"],
+      "width": 1920,
+      "height": 1080,
+      "rate": "25",
+      "duration_s": 6.0,
+      "duration_tolerance_frames": 0,
+      "pix_fmt": ["yuv420p"],
+      "audio": true,
+      "audio_codec": ["aac"],
+      "sample_rate": 48000,
+      "channels": 2,
+      "loudness": {"integrated": -14, "tolerance": 1, "true_peak": -1},
+      "colour": {"primaries": "bt709", "transfer": "bt709", "matrix": "bt709", "range": "tv"},
+      "faststart": true,
+      "max_bytes": 15000000
+    },
+    {
+      "id": "readme-gif",
+      "path": "08-delivery/sting_480.gif",
+      "container": ["gif"],
+      "width": 480,
+      "rate": "25",
+      "loop": 0,
+      "max_bytes": 3000000
+    }
+  ]
+}

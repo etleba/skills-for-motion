@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sting timeline for mark_motion_builder.py sting and render",
+  "description": "An animation of one SVG mark expressed as layers (elements picked by id) and tracks of keyframes. The last keyframe of every track is the settled state, which must equal the artwork as drawn: opacity 1, translate [0, 0], scale 1, rotate 0, reveal 1.",
+  "type": "object",
+  "required": [
+    "svg",
+    "duration",
+    "layers"
+  ],
+  "properties": {
+    "svg": {
+      "description": "The mark, as a path relative to this file.",
+      "type": "string"
+    },
+    "duration": {
+      "description": "Total length in seconds. Keyframes after it are ignored.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "fps": {
+      "description": "Frame rate used by render when --fps is not given.",
+      "type": "number",
+      "minimum": 1
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "tracks"
+        ],
+        "properties": {
+          "id": {
+            "description": "Element id in the SVG. The whole element, with its children, is the layer.",
+            "type": "string"
+          },
+          "pivot": {
+            "description": "Point that scale and rotate turn about: optical (ink centroid, the default), bbox (box centre) or [x, y] in the SVG's user units.",
+            "anyOf": [
+              {
+                "enum": [
+                  "optical",
+                  "bbox"
+                ]
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          },
+          "reveal": {
+            "description": "How a reveal track draws the layer. stroke dashes the layer's live strokes, outline traces the outline of filled shapes and then fades the fill in, mask uncovers filled shapes along a centreline.",
+            "type": "object",
+            "properties": {
+              "route": {
+                "enum": [
+                  "stroke",
+                  "outline",
+                  "mask"
+                ]
+              },
+              "centreline": {
+                "description": "Path data of the line the mask follows (route mask).",
+                "type": "string"
+              },
+              "width": {
+                "description": "Mask or outline stroke width in user units. Mask width defaults to the artwork's thickest part.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "fill_start": {
+                "description": "Reveal progress at which the fill starts to appear (route outline). Default 0.7.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "tracks": {
+            "type": "object",
+            "properties": {
+              "opacity": {
+                "$ref": "#/$defs/keyframes"
+              },
+              "translate": {
+                "$ref": "#/$defs/keyframes"
+              },
+              "scale": {
+                "$ref": "#/$defs/keyframes"
+              },
+              "rotate": {
+                "$ref": "#/$defs/keyframes"
+              },
+              "reveal": {
+                "$ref": "#/$defs/keyframes"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "keyframes": {
+      "description": "Keyframes in time order. ease belongs to the segment that starts at this keyframe, as in CSS: a name (linear, ease, ease-in, ease-out, ease-in-out) or [x1, y1, x2, y2].",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "v"
+        ],
+        "properties": {
+          "t": {
+            "type": "number",
+            "minimum": 0
+          },
+          "v": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          },
+          "ease": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "number"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

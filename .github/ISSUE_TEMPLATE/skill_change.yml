@@ -1,0 +1,82 @@
+name: Skill change or new skill
+description: Propose an improvement to a skill, or a new skill
+title: "[skill] "
+labels: ["skill-change", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skills for Motion is maintained by one person, so proposals that arrive with evidence are the ones that can be reviewed.
+        Please read the "Proposing a new skill" and "Rules a change must meet" sections of
+        [CONTRIBUTING.md](https://github.com/etleba/skills-for-motion/blob/main/CONTRIBUTING.md) first.
+        Opening an issue before writing a large change saves you work if the maintainer does not want it.
+        Fixes to a single typo or broken link can go straight to a pull request.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you proposing?
+      options:
+        - Improve or correct an existing skill
+        - Add or change a script inside an existing skill
+        - A new skill
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Existing skill (or the closest one, for a new skill)
+      placeholder: animating-text
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem or gap
+      description: What a person using the skill cannot do, or gets wrong, today. Describe a real piece of work where it showed up.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: |
+        What shows the problem is real and the change would fix it. For an improvement: the prompt or command, the output you got and the output you wanted.
+        For a new skill: three realistic requests that no existing skill handles, and why the nearest skill does not cover them.
+        Name any sources (specifications, papers, tool documentation) the change relies on, with links.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: |
+        What would change: the description (when to use, when not to), the instructions, scripts, references or assets.
+        For a new skill, give the proposed `name` (lowercase, hyphens, at most 64 characters) and a draft `description`.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: How it would be checked
+      description: |
+        Each script needs a self-test that runs offline and finishes quickly. Say what it would assert.
+        Say which third-party packages it needs, and whether anything touches the network.
+  - type: dropdown
+    id: help
+    attributes:
+      label: Who would do the work?
+      options:
+        - I intend to write it and open a pull request
+        - I would like to, with guidance
+        - I am suggesting it and cannot write it
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched the existing issues and the skills list for something similar.
+          required: true
+        - label: I understand the maintainer decides what is accepted, and that a proposal may be declined or take a while to be answered.
+          required: true

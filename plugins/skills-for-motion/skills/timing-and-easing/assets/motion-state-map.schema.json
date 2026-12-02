@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Motion state map",
+  "type": "object",
+  "required": ["start", "states", "transitions", "continuity_carriers"],
+  "additionalProperties": false,
+  "properties": {
+    "start": {"type": "string", "minLength": 1},
+    "states": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "meaning", "stable"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "meaning": {"type": "string", "minLength": 1},
+          "stable": {"type": "boolean"},
+          "essential_information": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["from", "to", "meaning", "reversible"], "additionalProperties": false,
+        "properties": {
+          "from": {"type": "string", "minLength": 1},
+          "to": {"type": "string", "minLength": 1},
+          "meaning": {"type": "string", "minLength": 1},
+          "reversible": {"type": "boolean"},
+          "atomic": {"type": "boolean", "default": false}
+        }
+      }
+    },
+    "continuity_carriers": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "kind", "applies_to"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["identity", "position", "geometry", "direction", "velocity", "phase", "label", "material", "other"]},
+          "applies_to": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "interruption_policy": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "preserve": {"type": "array", "items": {"enum": ["position", "velocity", "direction", "phase", "identity", "semantic_state"]}, "uniqueItems": true},
+        "cancellation_state": {"type": "string", "minLength": 1},
+        "reentry_policy": {"enum": ["continue", "retarget", "restart", "host-defined"]}
+      }
+    },
+    "reduced_motion": {
+      "type": "object", "required": ["preserves"], "additionalProperties": false,
+      "properties": {
+        "preserves": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "replacement": {"type": "string"}
+      }
+    }
+  },
+  "examples": [{
+    "start": "idle",
+    "states": [
+      {"id": "idle", "meaning": "ready for input", "stable": true, "essential_information": ["ready"]},
+      {"id": "active", "meaning": "action in progress", "stable": false},
+      {"id": "done", "meaning": "action completed", "stable": true, "essential_information": ["completed"]}
+    ],
+    "transitions": [
+      {"from": "idle", "to": "active", "meaning": "begin action", "reversible": true},
+      {"from": "active", "to": "done", "meaning": "commit completion", "reversible": false, "atomic": true}
+    ],
+    "continuity_carriers": [
+      {"id": "subject", "kind": "identity", "applies_to": ["idle", "active", "done"]},
+      {"id": "active-motion", "kind": "velocity", "applies_to": ["active"]}
+    ],
+    "interruption_policy": {
+      "preserve": ["position", "velocity", "identity", "semantic_state"],
+      "cancellation_state": "idle",
+      "reentry_policy": "retarget"
+    },
+    "reduced_motion": {"preserves": ["ready", "completed"], "replacement": "instant state change with persistent status"}
+  }]
+}

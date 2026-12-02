@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kinetic Type Cue Sheet",
+  "description": "Semantic text units and authored temporal cue points. The schema records timing structure; it does not score readability or creative quality.",
+  "type": "object",
+  "required": ["text_units", "events"],
+  "properties": {
+    "text_units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/textUnit"}
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/event"}
+    },
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "textUnit": {
+      "type": "object",
+      "required": ["id", "text", "role", "reading_mode"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "text": {"type": "string"},
+        "role": {"type": "string", "minLength": 1},
+        "reading_mode": {"enum": ["full-reading", "glance", "recognition", "texture-transition"]},
+        "language": {"type": "string"},
+        "direction": {"enum": ["ltr", "rtl", "auto", "vertical"]},
+        "font_resource": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "required": ["id", "unit_id", "kind", "time_ms"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "unit_id": {"type": "string", "minLength": 1},
+        "kind": {
+          "enum": ["enter", "recognition", "stable-start", "emphasis", "transform", "recovery", "handoff", "exit"]
+        },
+        "time_ms": {"type": "number"},
+        "semantic_key": {"type": "string"},
+        "timing_source": {
+          "enum": ["authored", "semantic", "speech", "music", "sfx", "picture"]
+        },
+        "note": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "text_units": [
+        {
+          "id": "title",
+          "text": "MOVE WITH ME",
+          "role": "display title",
+          "reading_mode": "full-reading",
+          "language": "en-GB",
+          "direction": "ltr"
+        }
+      ],
+      "events": [
+        {"id": "e1", "unit_id": "title", "kind": "enter", "time_ms": 0, "timing_source": "picture"},
+        {"id": "e2", "unit_id": "title", "kind": "recognition", "time_ms": 280, "semantic_key": "title-readable", "timing_source": "semantic"},
+        {"id": "e3", "unit_id": "title", "kind": "stable-start", "time_ms": 360, "timing_source": "authored"},
+        {"id": "e4", "unit_id": "title", "kind": "handoff", "time_ms": 1400, "semantic_key": "next-beat", "timing_source": "music"}
+      ]
+    }
+  ]
+}

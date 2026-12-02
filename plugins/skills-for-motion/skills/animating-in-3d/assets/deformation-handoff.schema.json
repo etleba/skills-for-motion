@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Deformation Handoff Contract",
+  "type": "object",
+  "required": [
+    "asset_id",
+    "topology_id",
+    "topology_policy",
+    "deformer_stack",
+    "stress_poses",
+    "bake_strategy"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topology_policy": {
+      "enum": [
+        "fixed",
+        "declared-events",
+        "may-change"
+      ]
+    },
+    "deformer_stack": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deformer"
+      },
+      "minItems": 1
+    },
+    "control_ranges": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/range"
+      }
+    },
+    "skin_binding": {
+      "type": "object",
+      "properties": {
+        "valid_joints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "max_influences": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "normalization_tolerance": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "correctives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "trigger",
+          "effect"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stress_poses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "frame": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "shading_dependencies": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "normals",
+          "tangents",
+          "uvs",
+          "material-groups",
+          "groom",
+          "displacement",
+          "custom-attributes"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "bake_strategy": {
+      "$ref": "#/$defs/bake"
+    }
+  },
+  "$defs": {
+    "deformer": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "rigid-hierarchy",
+            "skinning",
+            "lattice",
+            "cage",
+            "blend-shape",
+            "curve",
+            "procedural",
+            "simulation",
+            "other"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "space": {
+          "type": "string"
+        },
+        "preserves": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "volume",
+              "length",
+              "attachment",
+              "topology",
+              "silhouette",
+              "custom"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "range": {
+      "type": "object",
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "bake": {
+      "type": "object",
+      "required": [
+        "representation",
+        "fps",
+        "start_frame",
+        "end_frame"
+      ],
+      "properties": {
+        "representation": {
+          "enum": [
+            "live-controls",
+            "transform-samples",
+            "vertex-cache",
+            "point-cache",
+            "morph-targets",
+            "other"
+          ]
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "start_frame": {
+          "type": "integer"
+        },
+        "end_frame": {
+          "type": "integer"
+        },
+        "subframes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,115 @@
+name: widget
+
+# Redraws the README widget (tools/widget) from the latest self-test run on main and force-pushes
+# the result to the orphan branch `widget`: one commit, so the images never pile up in history.
+# Runs when a self-test run on main finishes (every push to main, and weekly through the schedule
+# in self-test.yml), or by hand from the Actions tab.
+
+on:
+  workflow_run:
+    workflows: [self-test]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widget
+  cancel-in-progress: true
+
+jobs:
+  widget:
+    # Only this repository's own runs on main. A fork's pull request from a branch that happens to
+    # be called main also fires workflow_run; running its code here would hand it a write token.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.conclusion != 'cancelled' &&
+       github.event.workflow_run.conclusion != 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write   # push the widget branch
+      actions: read     # download the self-test run's artifacts
+    steps:
+      - name: Find the self-test run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -n "$EVENT_RUN_ID" ]; then
+            id="$EVENT_RUN_ID"
+          else
+            id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow self-test.yml --branch main --status completed \
+                   --limit 20 --json databaseId,event \
+                   --jq '[.[] | select(.event != "pull_request")][0].databaseId')
+          fi
+          if [ -z "$id" ] || [ "$id" = "null" ]; then echo "::error::no completed self-test run on main"; exit 1; fi
+          gh run view "$id" -R "$GITHUB_REPOSITORY" --json databaseId,headSha,updatedAt,url > "$RUNNER_TEMP/run.json"
+          {
+            echo "id=$id"
+            echo "sha=$(jq -r .headSha "$RUNNER_TEMP/run.json")"
+            echo "at=$(jq -r .updatedAt "$RUNNER_TEMP/run.json")"
+            echo "url=$(jq -r .url "$RUNNER_TEMP/run.json")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the tested commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.run.outputs.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install Pillow
+        run: python -m pip install "Pillow>=12.0"
+
+      - name: Download the self-test results
+        # One JSON per platform and interpreter (self-test-<os>-py<version>). A platform whose job
+        # uploaded nothing stays empty and is drawn as a hollow dot, never as a pass.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.run.outputs.id }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci-results"
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" --pattern 'self-test-*' --dir "$RUNNER_TEMP/ci-results" \
+            || echo "::warning::no self-test artifacts downloaded (expired or not uploaded)"
+
+      - name: Observe
+        env:
+          AT: ${{ steps.run.outputs.at }}
+          URL: ${{ steps.run.outputs.url }}
+          SHA: ${{ steps.run.outputs.sha }}
+        run: >-
+          python tools/widget/build_widget.py observe --ci-results "$RUNNER_TEMP/ci-results"
+          --observed-at "$AT" --source-url "$URL" --commit "$SHA" --out "$RUNNER_TEMP/widget"
+
+      - name: Render
+        run: python tools/widget/build_widget.py render --values "$RUNNER_TEMP/widget/values.json" --out "$RUNNER_TEMP/widget"
+
+      - name: Publish to the widget branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.run.outputs.sha }}
+        run: |
+          cd "$RUNNER_TEMP/widget"
+          # Skip the push when this observation is the one already published.
+          if gh api "repos/$GITHUB_REPOSITORY/contents/values.json?ref=widget" --jq .content 2>/dev/null \
+               | base64 -d > published.json 2>/dev/null && cmp -s published.json values.json; then
+            echo "The widget branch already shows this observation."; exit 0
+          fi
+          rm -f published.json
+          git init -q -b widget
+          git add widget.webp widget-still.png VALUES.md values.json receipt.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "widget: observed $(jq -r .observed_label values.json) at ${SHA:0:12}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" widget
+          echo "### Widget redrawn" >> "$GITHUB_STEP_SUMMARY"
+          cat VALUES.md >> "$GITHUB_STEP_SUMMARY"

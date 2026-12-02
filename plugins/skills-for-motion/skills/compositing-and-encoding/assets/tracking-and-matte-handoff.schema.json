@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Track file",
+  "description": "Plane motion of one tracked region through a shot, with optional holdout mattes. Written by registration_flow.py track; read by geometry_transform.py pin. Each frame's matrix maps pixel coordinates in the reference frame to the same scene point in that frame (pixel centres at integers, x right, y down). Paths are relative to this file's folder.",
+  "type": "object",
+  "required": ["model", "reference_frame", "image_size", "frames"],
+  "properties": {
+    "model": {
+      "enum": ["translation", "similarity", "affine", "homography"],
+      "description": "Freedoms the tracker solved for. Translation and similarity suit flat signs seen face on; homography suits a plane seen in perspective."
+    },
+    "reference_frame": {"type": "integer", "description": "Frame number whose matrix is the identity."},
+    "image_size": {
+      "type": "array",
+      "prefixItems": [{"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Plate width and height in pixels."
+    },
+    "region": {
+      "type": "array",
+      "items": {"type": "number"},
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "x, y, w, h of the tracked area in the reference frame."
+    },
+    "source": {"type": "string", "description": "The plate folder or file pattern that was tracked."},
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["frame", "matrix"],
+        "properties": {
+          "frame": {"type": "integer"},
+          "path": {"type": "string", "description": "Plate frame this row describes."},
+          "matrix": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+          },
+          "status": {
+            "enum": ["reference", "tracked", "weak", "lost", "interpolated", "manual"],
+            "description": "weak: matched with a low score; lost: no usable match, the matrix is a placeholder; manual: set by hand."
+          },
+          "residual_px": {"type": ["number", "null"], "description": "RMS error of the matched region after alignment."},
+          "score": {"type": ["number", "null"], "description": "Match quality from 0 to 1 (normalised correlation or phase peak)."},
+          "inliers": {"type": ["integer", "null"], "description": "Feature pairs that agreed with the matrix, for feature tracks."},
+          "holdout": {"type": "string", "description": "Matte of foreground that must stay in front of anything pinned to this track."}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulation Scale and Calibration Contract",
+  "type": "object",
+  "required": ["simulation_id", "units", "gravity", "characteristic_length", "timestep", "calibration_tests"],
+  "properties": {
+    "simulation_id": {"type": "string", "minLength": 1},
+    "units": {"type": "string", "minLength": 1},
+    "gravity": {"$ref": "#/$defs/vec3"},
+    "characteristic_length": {"type": "number", "exclusiveMinimum": 0},
+    "reference_mass": {"type": "number", "exclusiveMinimum": 0},
+    "material_parameters": {"type": "object"},
+    "timestep": {"$ref": "#/$defs/timestep"},
+    "collision_representation": {"$ref": "#/$defs/collision"},
+    "calibration_tests": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/test"}},
+    "intentional_nonphysical_choices": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "vec3": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3},
+    "timestep": {
+      "type": "object",
+      "required": ["dt", "substeps"],
+      "properties": {
+        "dt": {"type": "number", "exclusiveMinimum": 0},
+        "substeps": {"type": "integer", "minimum": 1},
+        "iterations": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "collision": {
+      "type": "object",
+      "properties": {
+        "minimum_feature": {"type": "number", "exclusiveMinimum": 0},
+        "thickness": {"type": "number", "minimum": 0},
+        "continuous_detection": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "test": {
+      "type": "object",
+      "required": ["id", "kind", "observable"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["free-fall", "impact", "stack", "stretch", "bend", "flow", "compression", "other"]},
+        "observable": {"type": "string", "minLength": 1},
+        "target": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

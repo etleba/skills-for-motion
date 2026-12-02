@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Beat constraints",
+  "description": "Input contract for beat_constraint_solver.py. Times are milliseconds. A beat starts after the latest of its predecessors' ends plus their holds and its own earliest_ms, and lasts max(min_ms, duration_ms).",
+  "type": "object",
+  "required": ["beats"],
+  "properties": {
+    "fps": {"type": ["string", "number"], "description": "Snap every start and end to a frame at this rate."},
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string"},
+          "after": {"type": "array", "items": {"type": "string"}, "description": "Ids this beat must follow."},
+          "duration_ms": {"type": "number", "minimum": 0, "description": "Preferred length."},
+          "min_ms": {"type": "number", "minimum": 0, "description": "Shortest the beat can be; a beat with no min_ms is rigid when fitting to a total."},
+          "max_ms": {"type": "number", "minimum": 0, "description": "Longest the beat can be; used when stretching and as a clamp."},
+          "earliest_ms": {"type": "number", "minimum": 0},
+          "latest_ms": {"type": "number", "minimum": 0, "description": "Latest allowed start; the solver refuses a schedule that starts the beat later."},
+          "hold_ms": {"type": "number", "minimum": 0, "description": "Pause after the beat that dependants wait out: recognition, reaction or emphasis."}
+        }
+      }
+    }
+  }
+}

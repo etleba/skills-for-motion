@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mutation concept",
+  "description": "Input of mutation_series.py mutate and series: a concept record, the mutations to apply, the domain each field may take, the fields that must stay fixed, and how a lineage grows. When the concept names a scene (sketch, phase, poke or transform-study) each result is rendered and measured.",
+  "type": "object",
+  "required": ["concept"],
+  "additionalProperties": false,
+  "properties": {
+    "concept": {
+      "type": "object",
+      "description": "Any record. With a `scene` key it is rendered: `scene`, `params` (the scene's own parameters), `frames` (frames in one loop) and `size` ([width, height]).",
+      "properties": {
+        "scene": {"enum": ["sketch", "phase", "poke", "transform-study"]},
+        "params": {"type": "object"},
+        "frames": {"type": "integer", "minimum": 4, "maximum": 240},
+        "size": {"type": "array", "items": {"type": "integer", "minimum": 16, "maximum": 1920}, "minItems": 2, "maxItems": 2}
+      }
+    },
+    "mutations": {
+      "type": "array",
+      "description": "Applied in order by `mutate`.",
+      "items": {
+        "type": "object",
+        "required": ["field", "op"],
+        "additionalProperties": false,
+        "properties": {
+          "field": {"type": "string", "minLength": 1, "description": "Dot path into the concept, for example params.fx."},
+          "op": {"enum": ["multiply", "add", "toggle", "choice", "set", "swap", "invert", "extreme"]},
+          "value": {"description": "multiply, add and set."},
+          "values": {"type": "array", "minItems": 1, "description": "choice."},
+          "other": {"type": "string", "description": "swap: the second field."},
+          "to": {"enum": ["min", "max"], "description": "extreme: which end of the declared domain."}
+        }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "description": "Per field: a numeric range or the allowed values. A mutation that leaves its domain is refused.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "min": {"type": "number"},
+          "max": {"type": "number"},
+          "values": {"type": "array", "minItems": 1}
+        }
+      }
+    },
+    "keep": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Fields that must not change: the brief's invariants. A mutation that touches one is refused."
+    },
+    "seed": {"type": "integer", "minimum": 0},
+    "series": {
+      "type": "object",
+      "description": "How `series` grows a lineage: `depth` generations, `branches` children per node, each from a mutation drawn from `pool`. A lineage never mutates the same field twice in a row.",
+      "required": ["pool"],
+      "additionalProperties": false,
+      "properties": {
+        "depth": {"type": "integer", "minimum": 1, "maximum": 4},
+        "branches": {"type": "integer", "minimum": 1, "maximum": 6},
+        "pool": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["field", "op"],
+            "properties": {
+              "field": {"type": "string"},
+              "op": {"enum": ["multiply", "add", "toggle", "choice", "set", "swap", "invert", "extreme"]},
+              "value": {},
+              "values": {"type": "array", "minItems": 1},
+              "other": {"type": "string"},
+              "to": {"enum": ["min", "max"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

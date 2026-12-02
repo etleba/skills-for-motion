@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "interaction-state-contract.schema.json",
+  "description": "Input to scripts/state_machine_lint.py: the states, events and transitions of an interactive component, with the declared ways an event may be left unhandled. A list of state names with from/to transitions is the smallest valid contract; a machine with regions describes concurrent machines.",
+  "type": "object",
+  "anyOf": [
+    { "required": ["states"] },
+    { "required": ["regions"] }
+  ],
+  "allOf": [{ "$ref": "#/$defs/machine_fields" }],
+  "properties": {
+    "regions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "object", "required": ["states"], "allOf": [{ "$ref": "#/$defs/machine_fields" }] },
+      "description": "Concurrent machines. Two regions that write one property fail unless the property is listed under owners."
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Property name to the region or rule that arbitrates writes to it."
+    }
+  },
+  "$defs": {
+    "state": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["stable", "transient"], "description": "A transient state is one in which events can arrive during motion or work; every event needs an outcome there." },
+        "holds": { "type": "array", "items": { "type": "string" }, "description": "Resources held while in this state (busy, focus-trap, pointer-capture, scroll-lock); each must be releasable on every exit path." },
+        "writes": { "type": "array", "items": { "type": "string" }, "description": "Properties this state animates or sets (transform, opacity, scroll-position)." },
+        "parent": { "type": "string", "description": "Enclosing state; the child inherits the parent's transitions." }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "from": { "type": "string" },
+        "to": { "type": "string" },
+        "source": { "type": "string" },
+        "target": { "type": "string" },
+        "event": { "type": "string" },
+        "guard": { "type": "string", "description": "A named condition. Several transitions for one state and event need distinct guards." },
+        "action": { "type": "string" }
+      }
+    },
+    "machine_fields": {
+      "properties": {
+        "states": { "type": "array", "minItems": 1, "items": { "anyOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/$defs/state" }] } },
+        "events": { "type": "array", "items": { "type": "string" } },
+        "start": { "type": "string" },
+        "terminal": { "type": "array", "items": { "type": "string" }, "description": "States that may have no exit." },
+        "safe": { "type": "array", "items": { "type": "string" }, "description": "States every reachable state must be able to return to; defaults to the start state." },
+        "transitions": { "type": "array", "items": { "$ref": "#/$defs/transition" } },
+        "mappings": { "type": "array", "items": { "$ref": "#/$defs/transition" } },
+        "ignore": {
+          "type": "array",
+          "items": { "type": "object", "required": ["state", "event"], "properties": { "state": { "type": "string" }, "event": { "type": "string" }, "reason": { "type": "string", "description": "queue, coalesce, reverse, retarget, supersede or drop, and why." } } }
+        },
+        "require_reverse": { "type": "boolean" },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["events"],
+            "properties": {
+              "name": { "type": "string" },
+              "events": { "type": "array", "items": { "type": "string" } },
+              "guards": { "type": "object", "additionalProperties": { "type": "boolean" } },
+              "expect_final": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "states": ["idle", { "id": "saving", "kind": "transient", "holds": ["busy"], "writes": ["transform"] }, "done", "failed"],
+      "events": ["press", "cancel", "ok", "error"],
+      "start": "idle",
+      "ignore": [{ "state": "saving", "event": "press", "reason": "drop: the button is disabled while saving" }],
+      "transitions": [
+        { "from": "idle", "to": "saving", "event": "press" },
+        { "from": "saving", "to": "done", "event": "ok" },
+        { "from": "saving", "to": "failed", "event": "error" },
+        { "from": "saving", "to": "idle", "event": "cancel" },
+        { "from": "done", "to": "idle", "event": "press" },
+        { "from": "failed", "to": "saving", "event": "press" },
+        { "from": "failed", "to": "idle", "event": "cancel" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shot path search",
+  "description": "Input for scripts/shot_path_solver.py: start, end and target of a camera move, the preferences (smoothness, distance to target) and the hard constraints (obstacles, line of sight, points kept in frame through the lens). World units are metres.",
+  "type": "object",
+  "required": [
+    "start",
+    "end",
+    "target"
+  ],
+  "properties": {
+    "start": {"$ref": "#/$defs/xyz"},
+    "end": {"$ref": "#/$defs/xyz"},
+    "target": {"$ref": "#/$defs/xyz"},
+    "desired_distance": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "keyframes": {
+      "type": "integer",
+      "minimum": 3
+    },
+    "iterations": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "search_radius": {
+      "type": "number",
+      "minimum": 0
+    },
+    "seed": {"type": "integer"},
+    "path_samples": {"type": "integer", "minimum": 2},
+    "duration": {"type": "number", "exclusiveMinimum": 0},
+    "weights": {
+      "type": "object",
+      "properties": {
+        "smoothness": {"type": "number", "minimum": 0},
+        "distance": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "line_of_sight": {"type": "boolean"},
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "center",
+          "radius"
+        ],
+        "properties": {
+          "center": {"$ref": "#/$defs/xyz"},
+          "radius": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "lens": {
+      "type": "object",
+      "required": ["focal_mm"],
+      "properties": {
+        "focal_mm": {"type": "number", "exclusiveMinimum": 0},
+        "filmback_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "gate_fit": {"enum": ["horizontal", "vertical", "fill", "overscan", "auto"]}
+      },
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {"width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1}},
+      "additionalProperties": false
+    },
+    "keep_in_frame": {"type": "array", "items": {"$ref": "#/$defs/xyz"}},
+    "frame_margin_px": {"type": "number", "minimum": 0}
+  },
+  "dependentRequired": {"keep_in_frame": ["lens", "frame"]},
+  "$defs": {
+    "xyz": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "number"
+      }
+    }
+  }
+}

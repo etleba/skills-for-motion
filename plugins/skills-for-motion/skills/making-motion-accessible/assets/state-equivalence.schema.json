@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "State equivalence",
+  "description": "Input contract for scripts/reduced_motion_audit.py: the states of the full-motion experience and of its reduced-motion version, with what each lets a person know and do.",
+  "type": "object",
+  "required": ["full", "reduced"],
+  "properties": {
+    "full": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/state"}},
+    "reduced": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/state"}}
+  },
+  "$defs": {
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "state": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "facts": {"$ref": "#/$defs/strings", "description": "what a person can know in this state"},
+        "communicates": {"$ref": "#/$defs/strings", "description": "alias of facts"},
+        "actions": {"$ref": "#/$defs/strings", "description": "what a person can do in this state"},
+        "transitions": {"$ref": "#/$defs/strings"},
+        "error_paths": {"$ref": "#/$defs/strings", "description": "retry, cancel and recovery routes"},
+        "outcome": {"description": "the result the state leads to"},
+        "label": {"type": "string"},
+        "focus": {"type": "string", "description": "where focus rests in this state"},
+        "status": {"type": "string"},
+        "pending": {"type": "boolean", "description": "true while work is under way"},
+        "pending_indicator": {"type": "string", "description": "reduced version: the visible and programmatic sign that work is under way"},
+        "reduced_content": {"type": "string", "description": "path to the HTML, SVG or text file that renders this state in reduced motion"},
+        "text_facts": {"$ref": "#/$defs/strings", "description": "strings that must appear in the text of reduced_content"}
+      }
+    }
+  }
+}

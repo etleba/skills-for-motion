@@ -1,0 +1,117 @@
+name: Bug report
+description: A skill, script or manifest does not behave as documented
+title: "[bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please check [SUPPORT.md](https://github.com/etleba/skills-for-motion/blob/main/SUPPORT.md) first:
+        usage questions belong in Discussions, and **security problems must not be posted here**. Use the repository's Security tab
+        (private vulnerability reporting) instead.
+
+        Reports that include the command you ran, what you expected and what happened can be acted on in one pass.
+        Reports without them will get a request for those details first.
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      description: The skill the problem is in. Pick the nearest one if you are unsure.
+      options:
+        - animating-characters
+        - animating-data
+        - animating-frame-by-frame
+        - animating-icons-and-badges
+        - animating-in-3d
+        - animating-logos
+        - animating-procedurally
+        - animating-text
+        - compositing-and-encoding
+        - coordinate-motion
+        - designing-motion-graphics
+        - developing-looks
+        - developing-visuals
+        - directing-cameras
+        - directing-motion
+        - experimenting-with-motion
+        - generating-with-ai
+        - grading-colour-and-light
+        - making-motion-accessible
+        - making-motion-interactive
+        - simulating-physics
+        - structuring-and-editing
+        - syncing-to-sound
+        - timing-and-easing
+        - plugin or marketplace manifest (installation, updates)
+        - not sure
+    validations:
+      required: true
+  - type: input
+    id: script
+    attributes:
+      label: Script or file (if any)
+      description: For example `scripts/frame_export.py` or `references/foo.md`.
+      placeholder: scripts/example.py
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version
+      description: The `version` in `.claude-plugin/plugin.json` of your installed copy, or the commit if you cloned the repository.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host and version
+      description: The agent or tool that loaded the skill, for example Claude Code 2.1.330, or "scripts only, no agent".
+      placeholder: Claude Code 2.1.330
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and Python version
+      description: Output of `python --version`, plus the operating system. Also the versions of numpy, Pillow, SciPy and fontTools if the problem involves a script.
+      placeholder: Windows 11, Python 3.12.4, numpy 2.1.0, Pillow 12.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you ran
+      description: The exact command line, or the prompt you gave the agent. Remove anything private.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened instead
+      description: Include the full error message or output. You can attach files by dragging them into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: self_test
+    attributes:
+      label: Self-test output
+      description: |
+        From the repository root, run the self-tests for the skill (`python tools/run_self_tests.py --skill <skill-name>`) and paste the summary here.
+        If you installed the plugin without cloning the repository, run the script's own self-test instead (`python <script> --self-test`).
+        If you could not run it, say so.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is not a security vulnerability (those go through the Security tab, privately).
+          required: true
+        - label: I searched the existing issues and could not find this problem.
+          required: true

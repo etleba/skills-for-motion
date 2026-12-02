@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Scene Coordinate Contract",
+  "type": "object",
+  "required": ["scene_id", "world_units_per_meter", "handedness", "up_axis", "vector_convention", "fps"],
+  "properties": {
+    "scene_id": {"type": "string", "minLength": 1},
+    "world_units_per_meter": {"type": "number", "exclusiveMinimum": 0},
+    "unit_name": {"type": "string", "minLength": 1},
+    "handedness": {"enum": ["left", "right"]},
+    "up_axis": {"enum": ["+X", "-X", "+Y", "-Y", "+Z", "-Z"]},
+    "vector_convention": {"enum": ["column", "row"]},
+    "matrix_order": {"type": "string", "minLength": 1},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "frame_start": {"type": "number"},
+    "frame_end": {"type": "number"},
+    "origin_policy": {"type": "string"},
+    "camera": {"type": "object", "properties": {"projection": {"enum": ["perspective", "orthographic", "off-axis"]}, "filmback_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}}, "focal_length_mm": {"type": "number", "exclusiveMinimum": 0}}, "additionalProperties": false},
+    "conversion": {"type": "object", "required": ["basis", "unit_scale"], "properties": {"basis": {"$ref": "#/$defs/mat3"}, "unit_scale": {"type": "number", "exclusiveMinimum": 0}, "scale_vectors": {"type": "boolean"}}, "additionalProperties": false},
+    "interchange_targets": {"type": "array", "items": {"type": "object", "required": ["target", "required_semantics"], "properties": {"target": {"type": "string", "minLength": 1}, "required_semantics": {"type": "array", "items": {"type": "string"}, "minItems": 1}, "known_losses": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false}}
+  },
+  "$defs": {"mat3": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}}},
+  "additionalProperties": false
+}

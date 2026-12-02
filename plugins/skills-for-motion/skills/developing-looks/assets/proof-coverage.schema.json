@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery proof coverage spec",
+  "description": "Input to output_proof.py coverage: the delivery and display conditions a look must be proofed under, and the proof made for each. Evidence paths are opened and hashed; a status with no evidence file is reported as a warning.",
+  "type": "object",
+  "required": ["required_conditions", "proofs"],
+  "properties": {
+    "required_conditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1},
+      "description": "Named conditions, e.g. sdr-rec709-dim, phone-oled-bright, web-h264-1080, hdr-pq-1000."
+    },
+    "base_dir": {"type": "string", "description": "Folder that relative evidence paths are resolved against."},
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["condition"],
+        "properties": {
+          "condition": {"type": "string"},
+          "status": {"enum": ["PASS", "WARN", "FAIL", "NOT RUN"]},
+          "evidence_path": {"type": "string", "description": "A delivered frame, proof sheet or capture from the target."},
+          "notes": {"type": "string"}
+        }
+      }
+    }
+  }
+}

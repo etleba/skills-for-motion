@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulation Ensemble Plan",
+  "description": "What an ensemble varies, how its runs are designed and what each run must report. Use the channel and event names that scripts/ensemble_divergence_report.py will receive, so the plan and the comparison line up.",
+  "type": "object",
+  "required": ["vary", "design", "runs", "metrics"],
+  "properties": {
+    "question": {"type": "string"},
+    "vary": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Each varied quantity by name, with explicit levels, a range or a normal spread. Seeds count as a varied quantity.",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["levels"],
+            "properties": {"levels": {"type": "array", "minItems": 2}, "unit": {"type": "string"}},
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["min", "max"],
+            "properties": {
+              "min": {"type": "number"},
+              "max": {"type": "number"},
+              "distribution": {"enum": ["uniform", "log-uniform"]},
+              "unit": {"type": "string"}
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["mean", "sd"],
+            "properties": {
+              "mean": {"type": "number"},
+              "sd": {"type": "number", "exclusiveMinimum": 0},
+              "unit": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "design": {"enum": ["seeds-only", "one-at-a-time", "random", "latin-hypercube", "full-factorial"]},
+    "runs": {"type": "integer", "minimum": 2},
+    "replicates_per_cell": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Seeds per parameter combination. Replicates of one combination are not independent experiments."
+    },
+    "seed_policy": {"type": "string", "description": "How seeds are assigned and recorded so any run can be reproduced."},
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "channels": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "events": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "failure_definition": {"type": "string"}
+      },
+      "anyOf": [
+        {"required": ["channels"]},
+        {"required": ["events"]}
+      ]
+    },
+    "robustness_rule": {
+      "type": "string",
+      "description": "What makes a region acceptable, for example impact within two frames of the beat in 95% of runs and no failures."
+    },
+    "backend": {"type": "string"}
+  }
+}

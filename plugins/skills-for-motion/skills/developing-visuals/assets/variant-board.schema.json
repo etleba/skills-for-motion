@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Variant board",
+  "description": "Input contract for variant_board_manifest.py: the candidate directions on a visual-development board, the parameters that define each, and the rendered proof images that show it.",
+  "type": "object",
+  "anyOf": [
+    { "required": ["variants"] },
+    { "required": ["items"] }
+  ],
+  "properties": {
+    "base_dir": { "type": "string", "description": "Folder that relative proof paths resolve against; defaults to the folder of the board file." },
+    "required_parameters": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Comparison parameters every variant must state."
+    },
+    "cosmetic_parameters": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Parameters that change appearance without changing the governing idea (palette, surface, trim). A board that varies only these is a set of accessories."
+    },
+    "min_layout_distance": { "type": "number", "minimum": 0, "description": "RMS L* difference of 16 x 16 grids over 100 below which two proofs count as one layout." },
+    "min_colour_distance": { "type": "number", "minimum": 0, "description": "CIE76 difference of mean colour over 50 below which two proofs count as one colour." },
+    "variants": { "$ref": "#/$defs/variantList" },
+    "items": { "$ref": "#/$defs/variantList" }
+  },
+  "$defs": {
+    "variantList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["string", "integer"] },
+          "label": { "type": "string", "description": "What this candidate is a hypothesis about." },
+          "parameters": { "type": "object" },
+          "proofs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Rendered images (PNG, JPEG, WebP) that show the variant."
+          }
+        }
+      }
+    }
+  }
+}

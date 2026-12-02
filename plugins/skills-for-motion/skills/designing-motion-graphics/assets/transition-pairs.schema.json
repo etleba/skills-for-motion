@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Input for transition_correspondence.py",
+  "description": "Two states of a graphic, each a list of elements with an outline, and optional explicit mapping. Elements are paired by mapping, then equal id, then an optimal assignment on geometry, role and fill.",
+  "type": "object",
+  "required": ["source", "target"],
+  "properties": {
+    "source": {"type": "array", "items": {"$ref": "#/$defs/element"}},
+    "target": {"type": "array", "items": {"$ref": "#/$defs/element"}},
+    "mapping": {
+      "type": "array",
+      "description": "Explicit identity. One source to several targets is a split; several sources to one target is a merge.",
+      "items": {
+        "type": "object",
+        "required": ["source", "target"],
+        "properties": {
+          "source": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]},
+          "target": {"oneOf": [{"type": "string"}, {"type": "array", "items": {"type": "string"}}]}
+        }
+      }
+    },
+    "diagonal": {"type": "number", "exclusiveMinimum": 0, "description": "frame diagonal in the units of the outlines; default from the elements"},
+    "max_cost": {"type": "number", "exclusiveMinimum": 0, "description": "pairs costlier than this stay unmatched (default 1.0)"}
+  },
+  "$defs": {
+    "element": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"type": "string"},
+        "role": {"type": "string"},
+        "d": {"type": "string", "description": "SVG path data; holes are subpaths inside the outer one"},
+        "points": {"type": "array", "minItems": 3, "items": {"type": "array", "minItems": 2, "items": {"type": "number"}}},
+        "box": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+        "fill": {"type": "string"},
+        "text": {"type": ["string", "null"]},
+        "parent": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

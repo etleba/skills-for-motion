@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Experiment record",
+  "description": "Input of experiment_log.py audit: what each experiment set out to learn, which variables it moved and held, the runs actually made with their parameters and evidence, and what was decided.",
+  "type": "object",
+  "required": ["experiments"],
+  "properties": {
+    "experiments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "hypothesis", "independent_variables"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "hypothesis": {"type": "string", "minLength": 1, "description": "what this experiment is meant to show, and what observation would refute it"},
+          "independent_variables": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "parameters the experiment moves"},
+          "controlled_variables": {"type": "array", "items": {"type": "string"}, "description": "parameters held constant across the runs"},
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "params"],
+              "properties": {
+                "id": {"type": "string"},
+                "params": {"type": "object", "description": "every parameter value of the run, so the plan can be checked against what was done"},
+                "evidence": {"type": "array", "items": {"type": "string"}, "description": "paths of the rendered output of this run"}
+              }
+            }
+          },
+          "outcomes": {"type": "object", "description": "what was observed, by measure"},
+          "evidence": {"type": "array", "items": {"type": "string"}, "description": "paths or ids of the renders and notes the observations rest on"},
+          "decision": {"type": "string"},
+          "next_step": {"type": "string"}
+        }
+      }
+    }
+  }
+}

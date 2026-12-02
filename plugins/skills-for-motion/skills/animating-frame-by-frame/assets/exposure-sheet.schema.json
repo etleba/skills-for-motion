@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exposure sheet",
+  "description": "Input to exposure_sheet.py: frame rate, drawings, columns of exposures (bottom layer first), marks and optional render settings. Frames are numbered from 1 as on a paper x-sheet.",
+  "type": "object",
+  "required": ["fps"],
+  "anyOf": [{"required": ["columns"]}, {"required": ["drawing_list"]}],
+  "properties": {
+    "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000},
+    "frames": {"type": "integer", "minimum": 1, "description": "Shot length; when given, every column is checked against it."},
+    "default_hold": {"type": "integer", "minimum": 1, "description": "Exposure for drawing_list items that give no hold."},
+    "drawings": {
+      "type": "object",
+      "description": "Drawing id -> image file, relative to the sheet's folder. Needed only to render.",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "drawing_list": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Shorthand for one column: drawings in order, each held for hold frames.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "hold": {"type": "integer", "minimum": 1},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "cells"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "cells": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["frames"],
+              "properties": {
+                "drawing": {"type": ["string", "null"], "description": "null is a blank exposure: nothing shows in this column."},
+                "frames": {"type": "integer", "minimum": 1},
+                "position": {
+                  "type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2,
+                  "description": "Where a tracked point of this drawing sits, in pixels, for spacing and judder checks."
+                },
+                "note": {"type": "string"}
+              }
+            }
+          },
+          "offset": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2},
+          "opacity": {"type": "number", "minimum": 0, "maximum": 1},
+          "blend": {"enum": ["normal", "multiply"]},
+          "move": {
+            "type": "array",
+            "description": "Camera or layer move keys, interpolated linearly per frame and stepped on `move_on` frames.",
+            "items": {
+              "type": "object",
+              "required": ["frame", "x", "y"],
+              "properties": {"frame": {"type": "integer", "minimum": 1}, "x": {"type": "number"}, "y": {"type": "number"}}
+            }
+          },
+          "move_on": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["frame", "kind"],
+        "properties": {
+          "frame": {"type": "integer", "minimum": 1},
+          "kind": {"enum": ["key", "breakdown", "accent", "sync", "hold", "cut"]},
+          "label": {"type": "string"},
+          "column": {"type": "string"},
+          "locked": {"type": "boolean", "description": "Retiming keeps this mark's time; checks expect a new drawing here."}
+        }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "properties": {
+        "width": {"type": "integer", "minimum": 1, "maximum": 16384},
+        "height": {"type": "integer", "minimum": 1, "maximum": 16384},
+        "background": {"type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"}
+      }
+    },
+    "max_step_px": {"type": "number", "exclusiveMinimum": 0, "description": "Largest move of a tracked point between drawings before a strobing warning."}
+  }
+}

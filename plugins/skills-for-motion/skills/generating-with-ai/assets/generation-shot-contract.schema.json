@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generation-shot-contract.schema.json",
+  "title": "Generative motion shot contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shot_id", "subject", "action", "camera", "timebase", "invariants", "allowed_changes"],
+  "properties": {
+    "shot_id": {"type": "string", "minLength": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "action": {"type": "string", "minLength": 1},
+    "camera": {"type": "string", "minLength": 1},
+    "environment": {"type": "string"},
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "start", "end"],
+      "properties": {
+        "unit": {"type": "string", "enum": ["frames", "seconds"]},
+        "start": {"type": "number"},
+        "end": {"type": "number"},
+        "frame_rate": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "invariants": {"type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}},
+    "allowed_changes": {"type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}},
+    "negative_constraints": {"type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}},
+    "exact_text": {"type": "array", "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}},
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "enum": ["identity", "composition", "palette", "material", "pose", "depth", "temporal-state", "other"]},
+          "path": {"type": "string"},
+          "weight": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time", "role"],
+        "properties": {
+          "time": {"type": "number"},
+          "role": {"type": "string", "minLength": 1},
+          "prompt": {"type": "string"},
+          "reference_id": {"type": "string"},
+          "invariants": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "model_route": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "backend": {"type": "string"},
+        "model": {"type": "string"},
+        "mode": {"type": "string", "enum": ["text-to-image", "text-to-video", "image-to-image", "image-to-video", "video-to-video", "segmentation", "restoration", "other"]}
+      }
+    },
+    "fallback": {"type": "string"},
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "alpha": {"type": "boolean"},
+        "format": {"type": "string"},
+        "target": {"type": "string"}
+      }
+    }
+  }
+}

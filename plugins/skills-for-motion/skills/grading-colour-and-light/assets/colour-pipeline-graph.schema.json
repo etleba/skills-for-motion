@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Colour pipeline graph",
+  "description": "Every stage colour passes through from capture or authoring to each display, and what each edge does to it. Read by scripts/colour_pipeline_audit.py graph.",
+  "type": "object",
+  "required": ["nodes", "edges"],
+  "properties": {
+    "pipeline": {"type": "string", "description": "Name and version of this pipeline."},
+    "ocio_config": {"type": "string", "description": "OpenColorIO config and version, when one governs the conversions."},
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "role"],
+        "properties": {
+          "id": {"type": "string"},
+          "role": {"enum": ["input", "scene_linear", "working", "display", "output"]},
+          "primaries": {"enum": ["srgb", "p3", "rec2020", "aces-ap0", "aces-ap1", "camera", "other"]},
+          "white": {"enum": ["D65", "D60", "D50", "DCI", "other"]},
+          "transfer": {"type": "string", "description": "linear, srgb, rec709, gamma2.2, gamma2.4, pq, hlg, or log:<curve name>."},
+          "range": {"enum": ["full", "legal"]},
+          "alpha": {"enum": ["none", "straight", "premultiplied"]},
+          "referred": {"enum": ["scene", "display"]},
+          "bit_depth": {"type": ["integer", "string"], "description": "8, 10, 12, 16, half or float."},
+          "peak_nits": {"type": "number", "exclusiveMinimum": 0},
+          "metadata": {"type": "string", "description": "HDR or colour metadata carried: hdr10, hlg, dolby-vision, icc, nclx."},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "transform": {"enum": ["none", "convert", "decode", "encode", "view", "tone-map", "odt", "grade", "curve",
+                                 "composite", "light", "blur", "resample", "range"],
+                        "description": "none means the numbers pass through unchanged and are simply read by the next stage."},
+          "notes": {"type": "string"}
+        }
+      }
+    },
+    "display_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "node"],
+        "properties": {
+          "name": {"type": "string"},
+          "node": {"type": "string"},
+          "peak_nits": {"type": "number"},
+          "black_nits": {"type": "number"},
+          "surround": {"enum": ["dark", "dim", "average"]},
+          "ambient_lux": {"type": "number"}
+        }
+      }
+    },
+    "hdr": {
+      "type": "object",
+      "properties": {
+        "mastering_peak_nits": {"type": "number"},
+        "maxcll": {"type": "number"},
+        "maxfall": {"type": "number"}
+      }
+    },
+    "gamut_cases": {"type": "array", "items": {"type": "string"}, "description": "Brand, data or saturated colours to push through every path."},
+    "luminance_series": {"type": "array", "items": {"type": "number", "minimum": 0}}
+  },
+  "examples": [
+    {
+      "pipeline": "spot-v3",
+      "nodes": [
+        {"id": "plate", "role": "input", "primaries": "srgb", "white": "D65", "transfer": "srgb", "range": "full", "alpha": "none", "bit_depth": 8},
+        {"id": "comp", "role": "scene_linear", "primaries": "aces-ap1", "white": "D60", "transfer": "linear", "referred": "scene", "alpha": "premultiplied", "bit_depth": "half"},
+        {"id": "web", "role": "display", "primaries": "srgb", "white": "D65", "transfer": "srgb", "range": "full", "referred": "display", "bit_depth": 8},
+        {"id": "hdr10", "role": "output", "primaries": "rec2020", "white": "D65", "transfer": "pq", "range": "legal", "referred": "display", "bit_depth": 10, "peak_nits": 1000, "metadata": "hdr10"}
+      ],
+      "edges": [
+        {"from": "plate", "to": "comp", "transform": "convert"},
+        {"from": "comp", "to": "web", "transform": "view"},
+        {"from": "comp", "to": "hdr10", "transform": "odt"}
+      ],
+      "display_targets": [{"name": "laptop", "node": "web", "peak_nits": 300, "surround": "dim"},
+                          {"name": "tv", "node": "hdr10", "peak_nits": 600}],
+      "hdr": {"mastering_peak_nits": 1000},
+      "gamut_cases": ["#00a651", "#ff2d55"]
+    }
+  ]
+}

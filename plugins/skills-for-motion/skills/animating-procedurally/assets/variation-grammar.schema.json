@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Variation grammar",
+  "description": "Input to variation_grammar.py expand: an axiom of boxes and weighted rewrite rules per symbol.",
+  "type": "object",
+  "required": ["axiom", "rules"],
+  "additionalProperties": false,
+  "$defs": {
+    "range": {"oneOf": [{"type": "number"}, {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}]},
+    "op": {"oneOf": [
+      {"type": "object", "required": ["split", "sizes", "into"], "additionalProperties": false, "properties": {
+        "split": {"enum": ["x", "y"]}, "sizes": {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0}},
+        "into": {"type": "array", "minItems": 1, "items": {"type": "string"}}}},
+      {"type": "object", "required": ["repeat", "size", "into"], "additionalProperties": false, "properties": {
+        "repeat": {"enum": ["x", "y"]}, "size": {"type": "number", "exclusiveMinimum": 0}, "into": {"type": "string", "minLength": 1}}},
+      {"type": "object", "minProperties": 1, "additionalProperties": false, "properties": {
+        "scale": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/range"}},
+        "translate": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/range"}},
+        "rotate": {"$ref": "#/$defs/range"}, "into": {"type": "string", "minLength": 1}}}]}
+  },
+  "properties": {
+    "seed": {"type": "integer", "minimum": 0},
+    "max_depth": {"type": "integer", "minimum": 1, "maximum": 64},
+    "max_shapes": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "min_size": {"type": "number", "minimum": 0, "description": "shapes smaller than this on either side stop"},
+    "axiom": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["symbol"], "additionalProperties": false, "properties": {
+      "symbol": {"type": "string", "minLength": 1}, "x": {"type": "number"}, "y": {"type": "number"},
+      "w": {"type": "number", "exclusiveMinimum": 0}, "h": {"type": "number", "exclusiveMinimum": 0}, "rot": {"type": "number"}}}},
+    "zones": {"type": "array", "items": {"type": "object", "required": ["name", "rect"], "additionalProperties": false, "properties": {
+      "name": {"type": "string", "minLength": 1}, "rect": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}}}},
+    "rules": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["ops"], "additionalProperties": false, "properties": {
+        "weight": {"type": "number", "minimum": 0},
+        "when": {"type": "object", "additionalProperties": false, "properties": {
+          "depth_lt": {"type": "integer", "minimum": 1}, "min_size": {"type": "number", "minimum": 0},
+          "max_size": {"type": "number", "minimum": 0},
+          "in_zone": {"type": "array", "items": {"type": "string"}}, "not_in_zone": {"type": "array", "items": {"type": "string"}}}},
+        "ops": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/op"}}}}}}
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Render Sampling Plan",
+  "type": "object",
+  "required": [
+    "fps",
+    "shutter_angle_deg",
+    "temporal_samples"
+  ],
+  "properties": {
+    "fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "shutter_angle_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 360
+    },
+    "temporal_samples": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "spatial_samples": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "screen_velocity_px_per_s": {
+      "type": "number"
+    },
+    "topology_changes": {
+      "type": "boolean"
+    },
+    "denoiser": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "seed_policy": {
+      "type": "string"
+    },
+    "shutter_center_offset_frames": {
+      "type": "number"
+    },
+    "max_motion_per_sample_px": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

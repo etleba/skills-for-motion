@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Delivery manifest for delivery_variants.py check",
+  "description": "The files a logo animation is delivered as, and what the delivery must contain. Properties of each file are read from the decoded file; anything declared here is compared with what the file really is.",
+  "type": "object",
+  "properties": {
+    "base_dir": {
+      "description": "Folder the paths are relative to, itself relative to this file. Default is this file's folder.",
+      "type": "string"
+    },
+    "master": {
+      "description": "The authoritative still mark (SVG or PNG). The last frame of each animation is compared with it unless the deliverable names its own static_partner.",
+      "type": "string"
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "description": "Roles that must be present: static, poster, loop, or any role name you use.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "durations_s": {
+          "description": "Required play times in seconds. Together with aspects they form the matrix of variants that must exist.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "aspects": {
+          "description": "Required aspect ratios such as 16:9, 9:16, 1:1 or 1920x1080.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "duration_tolerance_s": { "type": "number", "minimum": 0 },
+        "aspect_tolerance": { "description": "Relative tolerance on the aspect ratio. Default 0.02.", "type": "number", "minimum": 0 },
+        "safe_area": {
+          "description": "Central fraction of the frame the mark must stay inside in every sampled frame, for example 0.9 for title safe.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "max_bytes": { "type": "integer", "minimum": 1 },
+        "max_play_seconds": { "type": "number", "minimum": 0 },
+        "settled_tolerance": {
+          "description": "Largest mean difference (0..1) between an animation's last frame and its static partner or the master. Default 0.02.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "path": { "type": "string" },
+          "format": { "type": "string" },
+          "sha256": { "type": "string" },
+          "aspect": { "type": "string" },
+          "duration_s": { "type": "number", "minimum": 0 },
+          "static_partner": {
+            "description": "Id of another deliverable, or a path, that shows this animation's settled state.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

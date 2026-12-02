@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Alternatives and criteria",
+  "description": "Input of candidate_pareto.py: the rendered alternatives with a score for every criterion, and the criteria that say which direction is better, over what credible range, how it is valued and how much it matters. Scores should come from variant_sheet.py measure on the rendered frames; a score that a person rated is declared authored.",
+  "type": "object",
+  "required": ["criteria", "alternatives"],
+  "properties": {
+    "criteria": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["direction"],
+        "properties": {
+          "direction": {"enum": ["min", "max"], "description": "which end is better; the Pareto test uses it"},
+          "min": {"type": "number", "description": "credible worst (or best, for direction min) end of the range used to scale the score to 0..1"},
+          "max": {"type": "number"},
+          "weight": {"type": "number", "minimum": 0, "description": "relative weight in the additive model; give either weight or swing"},
+          "swing": {"type": "number", "exclusiveMinimum": 0, "description": "how much moving this criterion across its credible range is worth; weights are the swings normalised"},
+          "epsilon": {"type": "number", "minimum": 0, "description": "differences smaller than this do not count as better or worse in the Pareto test"},
+          "source": {"enum": ["measured", "authored"], "description": "measured on the frames, or rated by a person"},
+          "unit": {"type": "string"},
+          "require": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+            "description": "a non-compensable requirement: an alternative outside it is eliminated before any scoring"
+          },
+          "anchors": {
+            "type": "array",
+            "minItems": 2,
+            "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+            "description": "a piecewise-linear value function as [score, value 0..1] pairs, replacing the straight line between min and max"
+          }
+        }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "scores"],
+        "properties": {
+          "id": {"type": "string"},
+          "scores": {"type": "object", "additionalProperties": {"type": "number"}},
+          "source": {"type": "string", "description": "path of the rendered sequence the scores were measured on"},
+          "sequence_sha256": {"type": "string", "description": "content digest of that sequence, from variant_sheet.py measure"},
+          "mechanism": {"type": "string"}
+        }
+      }
+    }
+  }
+}

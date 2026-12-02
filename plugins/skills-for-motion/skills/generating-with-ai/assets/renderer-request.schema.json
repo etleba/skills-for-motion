@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "renderer-request.schema.json",
+  "title": "External renderer/model request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "request_id", "operation"],
+  "properties": {
+    "contract": {"const": "motion.renderer-request/v1"},
+    "request_id": {"type": "string", "minLength": 1},
+    "operation": {"type": "string", "minLength": 1},
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role"],
+        "properties": {
+          "path": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "parameters": {"type": "object"},
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": {"type": "string", "enum": ["frames", "seconds", "samples", "timecode"]},
+        "frame_rate": {"type": "number", "exclusiveMinimum": 0},
+        "start": {"type": "number"},
+        "end": {"type": "number"}
+      }
+    },
+    "expected_result_contract": {"const": "motion.renderer-result/v1"}
+  }
+}

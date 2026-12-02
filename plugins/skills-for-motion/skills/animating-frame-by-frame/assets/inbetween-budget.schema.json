@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "frame_budget",
+    "segments"
+  ],
+  "properties": {
+    "fps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "frame_budget": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "distance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "importance": {
+            "type": "number",
+            "minimum": 0
+          },
+          "curvature": {
+            "type": "number",
+            "minimum": 0
+          },
+          "smear_tolerance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "hold_bias": {
+            "type": "number"
+          },
+          "min_frames": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_frames": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
