@@ -21,8 +21,8 @@
 # Edge or Chromium executable, which pip cannot install; see CONTRIBUTING.md.
 # Optional, not installed by default (their self-tests pass or report NOT RUN without them):
 #   jsonschema (animating-icons-and-badges); lpips, torch and DISTS_pytorch (generating-with-ai/image_similarity.py)
-numpy>=1.26
-Pillow>=12.3
-scipy>=1.11
-fonttools>=4.60.2
-imageio-ffmpeg>=0.4.9
+numpy>=2.5.5
+Pillow>=13.0.0
+scipy>=1.18.1
+fonttools>=4.69.1
+imageio-ffmpeg>=0.8.2
