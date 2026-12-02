@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned actions in .github/workflows current. Dependabot rewrites the SHA
+  # and the version comment together.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
+
+# No pip entry: requirements.txt holds tested lower bounds (>=), and CI already installs the
+# newest releases, so a version update would only raise the floors and drop Python 3.10.

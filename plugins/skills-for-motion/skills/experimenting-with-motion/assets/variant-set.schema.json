@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Variant set",
+  "description": "Input of variant_sheet.py --spec: the rendered sequences to measure, compare or lay out side by side.",
+  "type": "object",
+  "required": ["variants"],
+  "additionalProperties": false,
+  "properties": {
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "description": "Short name used in reports and sheets."},
+          "source": {"type": "string", "minLength": 1, "description": "A folder of numbered images, an animated GIF, APNG or WebP, or a video file."},
+          "fps": {"type": "number", "exclusiveMinimum": 0, "description": "Frame rate for folders and videos; animated images carry their own timing."},
+          "mechanism": {"type": "string", "description": "The governing idea this variant changes (causal model, path, rhythm, material response), not an adjective."},
+          "pattern": {"type": "string", "description": "Glob for the images in a folder, default all."}
+        }
+      }
+    },
+    "reference": {"type": "string", "description": "Id of the variant the others are compared against for event timing."},
+    "noise_floor": {"type": "number", "minimum": 0, "description": "Structure distance between two renders of one variant made with different seeds."}
+  }
+}

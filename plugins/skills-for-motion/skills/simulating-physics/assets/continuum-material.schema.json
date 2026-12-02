@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Continuum Material and Discretisation Contract",
+  "type": "object",
+  "required": ["model", "density", "units", "discretization"],
+  "properties": {
+    "model": {"type": "string", "minLength": 1},
+    "density": {"type": "number", "exclusiveMinimum": 0},
+    "units": {"type": "string", "minLength": 1},
+    "youngs_modulus": {"type": "number", "minimum": 0},
+    "poisson_ratio": {"type": "number", "exclusiveMinimum": -1, "exclusiveMaximum": 0.5},
+    "yield_stress": {"type": "number", "minimum": 0},
+    "viscosity": {"type": "number", "minimum": 0},
+    "hardening": {"type": "number"},
+    "anisotropy": {"type": "string", "minLength": 1},
+    "history_state": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "discretization": {"$ref": "#/$defs/discretization"},
+    "boundary_conditions": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "discretization": {
+      "type": "object",
+      "required": ["method", "characteristic_resolution"],
+      "properties": {
+        "method": {"enum": ["fem", "mpm", "sph", "projective", "other"]},
+        "characteristic_resolution": {"type": "number", "exclusiveMinimum": 0},
+        "element_type": {"type": "string", "minLength": 1},
+        "support_radius": {"type": "number", "exclusiveMinimum": 0},
+        "transfer": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

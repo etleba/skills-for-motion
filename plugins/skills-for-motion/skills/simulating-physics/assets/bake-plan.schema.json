@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chained Simulation Bake Plan Input",
+  "description": "Input for scripts/bake_dependency_plan.py: caches, their upstream caches, frame ranges, restart checkpoints and input snapshots.",
+  "type": "object",
+  "required": ["caches"],
+  "properties": {
+    "caches": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/cache"}},
+    "targets": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+  },
+  "$defs": {
+    "cache": {
+      "type": "object",
+      "required": ["id", "frame_range"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "upstream": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "frame_range": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "minItems": 2, "maxItems": 2},
+        "restart_frames": {"type": "array", "items": {"type": "integer"}, "uniqueItems": true},
+        "baked_inputs": {"type": "object"},
+        "current_inputs": {"type": "object"},
+        "changed_from_frame": {"type": "integer"},
+        "missing": {"type": "boolean"},
+        "fps": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "dependentRequired": {"baked_inputs": ["current_inputs"], "current_inputs": ["baked_inputs"]},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

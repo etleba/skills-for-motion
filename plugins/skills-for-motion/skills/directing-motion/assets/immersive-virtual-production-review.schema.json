@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "immersive-virtual-production-review.schema.json",
+  "title": "Immersive and Virtual Production Review",
+  "description": "Art-direction contract for representative spatial/camera review of an immersive or virtual-production candidate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "experience_id",
+    "candidate_id",
+    "coordinate_system",
+    "audience_camera_freedom",
+    "physical_context",
+    "virtual_context",
+    "representative_views",
+    "performance_tiers",
+    "seam_tests"
+  ],
+  "properties": {
+    "experience_id": {"type": "string", "minLength": 1},
+    "candidate_id": {"type": "string", "minLength": 1},
+    "coordinate_system": {"type": "string", "minLength": 1},
+    "units": {"type": "string", "minLength": 1},
+    "audience_camera_freedom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "description"],
+      "properties": {
+        "mode": {"enum": ["fixed-camera", "tracked-camera", "free-viewer", "mixed"]},
+        "description": {"type": "string", "minLength": 1},
+        "field_of_view": {"type": ["string", "number"]},
+        "movement_limits": {"type": "string"}
+      }
+    },
+    "physical_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["site_or_stage", "display_surfaces", "lighting_conditions"],
+      "properties": {
+        "site_or_stage": {"type": "string", "minLength": 1},
+        "display_surfaces": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "lighting_conditions": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "occlusions_or_landmarks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "virtual_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["world_scale", "horizon_or_depth_reference", "renderer_or_playback"],
+      "properties": {
+        "world_scale": {"type": "string", "minLength": 1},
+        "horizon_or_depth_reference": {"type": "string", "minLength": 1},
+        "renderer_or_playback": {"type": "string", "minLength": 1},
+        "colour_or_calibration": {"type": "string"},
+        "tracking": {"type": "string"}
+      }
+    },    "representative_views": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "viewpoint", "reviewed", "observation"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["hero", "edge", "audience", "fallback", "recovery", "other"]},
+          "viewpoint": {"type": "string", "minLength": 1},
+          "tracking_or_camera_state": {"type": "string"},
+          "reviewed": {"type": "boolean"},
+          "observation": {"type": "string"},
+          "candidate_path": {"type": "string"}
+        }
+      }
+    },
+    "performance_tiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "condition", "preserved_invariants"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "condition": {"type": "string", "minLength": 1},
+          "preserved_invariants": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "changes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "seam_tests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "condition", "reviewed", "observation"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"enum": ["geometry", "parallax", "tracking", "latency", "light-colour", "display-sampling", "occlusion", "other"]},
+          "condition": {"type": "string", "minLength": 1},
+          "reviewed": {"type": "boolean"},
+          "observation": {"type": "string"}
+        }
+      }
+    },    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {"type": "string"},
+        "fallback_state": {"type": "string"},
+        "orientation_or_identity_preserved": {"type": "string"}
+      }
+    },
+    "not_run_conditions": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  },
+  "examples": [
+    {
+      "experience_id": "volume-stage-a",
+      "candidate_id": "direction-v3",
+      "coordinate_system": "stage origin in metres; +Y up; camera transform from tracking system",
+      "units": "metres",
+      "audience_camera_freedom": {"mode": "tracked-camera", "description": "camera moves inside calibrated stage volume"},
+      "physical_context": {
+        "site_or_stage": "LED volume stage",
+        "display_surfaces": ["rear wall", "floor practical"],
+        "lighting_conditions": ["key practical on", "low-light reflective setup"]
+      },
+      "virtual_context": {
+        "world_scale": "1 virtual unit = 1 metre",
+        "horizon_or_depth_reference": "horizon aligned to measured camera height",
+        "renderer_or_playback": "realtime stage renderer"
+      },
+      "representative_views": [
+        {"id": "hero", "role": "hero", "viewpoint": "centre camera", "reviewed": true, "observation": "parallax and contact read continuously"},
+        {"id": "edge", "role": "edge", "viewpoint": "left edge of calibrated zone", "reviewed": false, "observation": "NOT RUN"}
+      ],
+      "performance_tiers": [
+        {"id": "fallback", "condition": "tracking degraded", "preserved_invariants": ["stable horizon", "subject identity"]}
+      ],
+      "seam_tests": [
+        {"id": "parallax-edge", "type": "parallax", "condition": "edge view", "reviewed": false, "observation": "NOT RUN"}
+      ],
+      "not_run_conditions": ["edge view physical review"]
+    }
+  ]
+}

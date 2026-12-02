@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capture plan",
+  "description": "Input to capture_check.py --plan: what a physical frame-by-frame shoot is meant to hold constant and how its captures are numbered. Regions are [x, y, w, h] in pixels of the captured frame.",
+  "type": "object",
+  "required": ["shot", "fps"],
+  "properties": {
+    "shot": {"type": "string", "minLength": 1},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "expected_frames": {"type": "integer", "minimum": 1},
+    "first_number": {"type": "integer", "minimum": 0},
+    "step": {"type": "integer", "minimum": 1, "description": "Numbering step, 2 when only every other frame is shot (on twos)."},
+    "reference_region": {"$ref": "#/$defs/region", "description": "A grey card or static, evenly lit part of the set, unclipped in every frame."},
+    "focus_region": {"$ref": "#/$defs/region", "description": "Textured, in-focus detail that should stay sharp."},
+    "registration_regions": {"type": "array", "items": {"$ref": "#/$defs/region"}, "description": "Regions that must not move, for frame_registration.py."},
+    "locked_settings": {
+      "type": "array",
+      "items": {"enum": ["ExposureTime", "FNumber", "ISO", "WhiteBalance", "FocalLength", "ExposureMode", "Model", "LensModel"]},
+      "description": "Camera settings that must not change between captures."
+    },
+    "intended_repeats": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "Capture numbers that are meant to repeat the previous picture (a held pose shot twice)."},
+    "max_exposure_step_stops": {"type": "number", "exclusiveMinimum": 0},
+    "max_sharpness_drop": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "region": {
+      "type": "array",
+      "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}],
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}

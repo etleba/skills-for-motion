@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Motion exposure timeline",
+  "description": "Input contract for scripts/motion_exposure_budget.py: the moving segments of an authored timeline. Fractions and rects are in viewport units (0 to 1).",
+  "type": "object",
+  "required": ["duration_ms", "segments"],
+  "properties": {
+    "duration_ms": {"type": "number", "exclusiveMinimum": 0},
+    "autoplay": {"type": "boolean", "description": "true when the motion starts without user action (default true)"},
+    "repeats": {"type": "integer", "minimum": 1, "description": "plays of the whole timeline"},
+    "loops_forever": {"type": "boolean"},
+    "budget_viewport_seconds": {"type": "number", "exclusiveMinimum": 0, "description": "fail when area-time exceeds this"},
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "start_ms", "end_ms"],
+        "properties": {
+          "id": {"type": "string"},
+          "start_ms": {"type": "number", "minimum": 0},
+          "end_ms": {"type": "number", "minimum": 0},
+          "viewport_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+          "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0, "maximum": 1},
+                   "description": "[x0, y0, x1, y1] of the moving area; lets overlapping segments be unioned exactly"},
+          "speed_viewports_per_s": {"type": "number", "minimum": 0},
+          "zoom_rate_per_s": {"type": "number", "minimum": 0},
+          "rotation_deg_per_s": {"type": "number", "minimum": 0},
+          "visible": {"type": "boolean", "description": "false for a segment that is hidden, which is then not counted"}
+        }
+      }
+    }
+  }
+}

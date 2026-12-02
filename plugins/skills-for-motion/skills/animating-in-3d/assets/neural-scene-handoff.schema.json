@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Neural Scene Handoff",
+  "type": "object",
+  "required": [
+    "representation",
+    "source_observations",
+    "intended_use"
+  ],
+  "properties": {
+    "representation": {
+      "enum": [
+        "radiance-field",
+        "gaussian-splats",
+        "implicit-surface",
+        "learned-mesh",
+        "dynamic-neural-scene",
+        "other"
+      ]
+    },
+    "source_observations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "intended_use": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "metric_scale_known": {
+      "type": "boolean"
+    },
+    "camera_calibration": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unobserved_regions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "proxy_geometry": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "known_failure_modes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "world_transform": {
+      "$ref": "#/$defs/mat4"
+    },
+    "scale_units": {
+      "type": "string",
+      "minLength": 1
+    },
+    "held_out_checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "editable_handles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "mat4": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

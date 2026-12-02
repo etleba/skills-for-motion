@@ -1,0 +1,30 @@
+{
+ "skills": 24,
+ "scripts": 331,
+ "platforms": {
+  "LINUX": "331/331",
+  "WIN": "331/331",
+  "MAC": "331/331"
+ },
+ "version": "1.0.0",
+ "observed_at": "2026-12-02T19:01:43+00:00",
+ "observed_label": "2 DEC 2026",
+ "pythons": {
+  "MAC": [
+   "3.10.11",
+   "3.13.17"
+  ],
+  "LINUX": [
+   "3.10.22",
+   "3.13.18"
+  ],
+  "WIN": [
+   "3.10.11",
+   "3.13.17"
+  ]
+ },
+ "source": {
+  "run": "https://github.com/etleba/skills-for-motion/actions/runs/46945113046",
+  "commit": "481f5f8baea81f74ace29f55f39d609851a603bd"
+ }
+}

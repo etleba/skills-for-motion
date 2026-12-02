@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Fluid, Pyro and Wet-Media Contract",
+  "type": "object",
+  "required": ["simulation_id", "representation", "units", "domain", "state_fields"],
+  "properties": {
+    "simulation_id": {"type": "string", "minLength": 1},
+    "representation": {"enum": ["eulerian-grid", "flip", "sph", "pyro-volume", "shallow", "wet-ink", "other"]},
+    "units": {"type": "string", "minLength": 1},
+    "domain": {"$ref": "#/$defs/domain"},
+    "state_fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stateField"}},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "boundary_conditions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "particles": {"$ref": "#/$defs/particles"},
+    "material": {"type": "object"},
+    "surface_or_render": {"type": "object"},
+    "cache_id": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "domain": {
+      "type": "object",
+      "required": ["cell_size"],
+      "properties": {
+        "cell_size": {"type": "number", "exclusiveMinimum": 0},
+        "bounds": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/vec3"}},
+        "adaptive": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "vec3": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3},
+    "stateField": {
+      "type": "object",
+      "required": ["name", "kind"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["scalar", "vector", "particle", "surface", "history"]},
+        "meaning": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "state", "schedule"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "state": {"type": "string", "minLength": 1},
+        "schedule": {"type": "string", "minLength": 1},
+        "velocity": {"$ref": "#/$defs/vec3"}
+      },
+      "additionalProperties": false
+    },
+    "particles": {
+      "type": "object",
+      "properties": {
+        "spacing": {"type": "number", "exclusiveMinimum": 0},
+        "support_radius": {"type": "number", "exclusiveMinimum": 0},
+        "persistent_state": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

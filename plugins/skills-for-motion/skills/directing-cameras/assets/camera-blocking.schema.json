@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Camera blocking",
+  "description": "A shot's frame, lens, camera move and subjects. Read by scripts/framing_bounds.py project (subjects through the camera) and by scripts/camera_path.py build (its `camera` block). World units are metres, times seconds, screen units pixels with the origin top-left. The camera looks down its local -Z with +Y up; rotations are [w, x, y, z].",
+  "type": "object",
+  "required": ["frame"],
+  "anyOf": [{"required": ["camera"]}, {"required": ["camera_samples"]}],
+  "properties": {
+    "frame": {"$ref": "#/$defs/frame"},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "frames": {"$ref": "#/$defs/frame_range"},
+    "lens": {"$ref": "#/$defs/lens"},
+    "camera": {"$ref": "#/$defs/camera"},
+    "camera_samples": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pose"}},
+    "regions": {
+      "type": "object",
+      "properties": {
+        "safe": {"$ref": "#/$defs/rect"},
+        "reserved": {
+          "type": "array",
+          "description": "screen regions that must stay clear: lead room, headroom, space kept for type",
+          "items": {
+            "type": "object",
+            "required": ["id", "rect"],
+            "properties": {
+              "id": {"type": "string"},
+              "rect": {"$ref": "#/$defs/rect"},
+              "applies_to": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "oneOf": [{"required": ["points"]}, {"required": ["box"]}, {"required": ["sphere"]}],
+        "properties": {
+          "id": {"type": "string"},
+          "role": {"enum": ["subject", "text", "landmark", "occluder"]},
+          "points": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/xyz"}},
+          "box": {
+            "type": "object", "required": ["centre", "size"],
+            "properties": {"centre": {"$ref": "#/$defs/xyz"}, "size": {"$ref": "#/$defs/xyz"}},
+            "additionalProperties": false
+          },
+          "sphere": {
+            "type": "object", "required": ["centre", "radius"],
+            "properties": {"centre": {"$ref": "#/$defs/xyz"}, "radius": {"type": "number", "exclusiveMinimum": 0}},
+            "additionalProperties": false
+          },
+          "position_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+          "keep_in": {"enum": ["frame", "safe"]},
+          "min_height_px": {"type": "number", "minimum": 0},
+          "continuation": {"type": "boolean", "description": "the frame may cut it on purpose (off-frame continuation)"},
+          "separate": {"type": "boolean", "description": "include it in the screen-gap (tangency) check"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "tangency_px": {"type": "number", "minimum": 0},
+        "lead_min_speed_px_s": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "xyz": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "quat": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+    "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}, "description": "[left, top, right, bottom] in pixels"},
+    "frame_range": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}},
+    "frame": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "pixel_aspect": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "lens": {
+      "type": "object",
+      "properties": {
+        "projection": {"enum": ["perspective", "orthographic"]},
+        "focal_mm": {"type": "number", "exclusiveMinimum": 0},
+        "filmback_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "gate_fit": {"enum": ["horizontal", "vertical", "fill", "overscan", "auto"]},
+        "film_offset_mm": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "ortho_width": {"type": "number", "exclusiveMinimum": 0},
+        "ortho_height": {"type": "number", "exclusiveMinimum": 0},
+        "near": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "required": ["time", "value"],
+      "properties": {
+        "time": {"type": "number"},
+        "value": {"anyOf": [{"type": "number"}, {"type": "array", "minItems": 1, "items": {"type": "number"}}]},
+        "easing": {
+          "anyOf": [
+            {"enum": ["linear", "hold", "smoothstep", "ease", "ease-in", "ease-out", "ease-in-out"]},
+            {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "pose": {
+      "type": "object",
+      "required": ["time", "position"],
+      "anyOf": [{"required": ["rotation"]}, {"required": ["look_at"]}],
+      "properties": {
+        "time": {"type": "number"},
+        "position": {"$ref": "#/$defs/xyz"},
+        "rotation": {"$ref": "#/$defs/quat"},
+        "look_at": {"$ref": "#/$defs/xyz"},
+        "up": {"$ref": "#/$defs/xyz"},
+        "roll_deg": {"type": "number"},
+        "focal_mm": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "camera": {
+      "type": "object",
+      "description": "the scripts/camera_path.py build specification",
+      "required": ["path"],
+      "properties": {
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "frames": {"$ref": "#/$defs/frame_range"},
+        "duration": {"type": "number", "exclusiveMinimum": 0},
+        "path": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {"enum": ["catmull-rom", "bezier", "linear", "orbit"]},
+            "points": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/xyz"}},
+            "closed": {"type": "boolean"},
+            "alpha": {"type": "number", "minimum": 0, "maximum": 1},
+            "segments": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/xyz"}}},
+            "centre": {"$ref": "#/$defs/xyz"},
+            "radius": {"type": "number", "exclusiveMinimum": 0},
+            "start_deg": {"type": "number"},
+            "end_deg": {"type": "number"},
+            "height_start": {"type": "number"},
+            "height_end": {"type": "number"}
+          },
+          "additionalProperties": false
+        },
+        "progress": {
+          "type": "object",
+          "properties": {
+            "parameter": {"enum": ["arc-length", "spline"]},
+            "repeated_key_policy": {"enum": ["jump", "error"]},
+            "keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}}
+          },
+          "additionalProperties": false
+        },
+        "orientation": {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["look-at", "tangent", "fixed"]},
+            "target": {"$ref": "#/$defs/xyz"},
+            "target_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+            "up": {"$ref": "#/$defs/xyz"},
+            "roll_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}},
+            "rotation": {"$ref": "#/$defs/quat"}
+          },
+          "additionalProperties": false
+        },
+        "lens": {
+          "type": "object",
+          "properties": {"focal_keys": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/key"}}},
+          "additionalProperties": false
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "max_speed": {"type": "number", "minimum": 0},
+            "max_acceleration": {"type": "number", "minimum": 0},
+            "max_jerk": {"type": "number", "minimum": 0},
+            "max_angular_speed_deg_s": {"type": "number", "minimum": 0},
+            "max_roll_deg_s": {"type": "number", "minimum": 0}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

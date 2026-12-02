@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Beat sheet",
+  "description": "Input contract for beat_sheet.py. Times are seconds; a beat gives start and end, or a duration (placed after the previous beat), or a whole number of frames with fps. A beat is a change of goal, information, power, emotion, location, state or causal direction, so each beat names what changes.",
+  "type": "object",
+  "required": ["beats"],
+  "properties": {
+    "fps": {"type": ["string", "number"], "description": "Sequence rate; when given, every beat edge is rounded once to a frame."},
+    "start_tc": {"type": "string", "description": "Timecode of the first frame, for timecode in the report."},
+    "max_concurrency": {"type": "integer", "minimum": 1},
+    "pivot_max_concurrent": {"type": "integer", "minimum": 1, "description": "Most simultaneous attention events allowed at a pivot (default 2)."},
+    "clue_min_ms": {"type": "number", "minimum": 0, "description": "Shortest time an audience-only clue must stay available before the subject recognises it."},
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "duration": {"type": "number", "exclusiveMinimum": 0},
+          "frames": {"type": "integer", "minimum": 1},
+          "kind": {"type": "string", "description": "setup, escalation, pivot, consequence, recovery, hold, opening or ending; anything else is kept and counted."},
+          "purpose": {"type": "string"},
+          "group": {"type": "string"},
+          "change": {
+            "type": "object",
+            "properties": {
+              "what": {"type": "string", "enum": ["goal", "information", "power", "emotion", "location", "state", "causal direction"]},
+              "from": {"type": "string"},
+              "to": {"type": "string"}
+            }
+          },
+          "causes": {"type": "array", "items": {"type": "string"}, "description": "Ids of the beats this one follows from."},
+          "link": {"type": "string", "enum": ["therefore", "but", "and then"], "description": "How this beat follows its causes; 'and then' is chronology, not causality."},
+          "consequence": {"type": "string", "description": "The residue the beat leaves: changed pose, environment, sound, status, relationship or expectation."},
+          "reveals": {"type": "object", "description": "Facts learned at this beat, by who learns them: {\"audience\": [...], \"subject\": [...]}.", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+          "requires": {"type": "array", "items": {"type": "string"}, "description": "Facts the audience must already know for this beat to make sense."},
+          "mystery": {"type": "boolean", "description": "True when withholding the required facts is the point of the beat."},
+          "clue": {"type": "boolean", "description": "True when a revealed fact is a plant that a later beat must pay off."},
+          "concurrent": {"type": "array", "items": {"type": "string"}, "description": "Attention events happening during the beat: type, camera, effect, sound..."},
+          "flashback": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

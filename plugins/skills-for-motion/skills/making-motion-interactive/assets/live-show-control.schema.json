@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "live-show-control.schema.json",
+  "description": "Input to scripts/show_control_state_lint.py and scripts/show_cue_rehearsal.py: a live show as cues, states, one clock authority, devices, operator controls, recovery policy and the rehearsal cases that exercise failures. Times are seconds unless a name ends in _ms; a cue time may be a timecode string HH:MM:SS:FF (a semicolon before FF means drop-frame).",
+  "type": "object",
+  "required": ["show_id", "states", "cues"],
+  "properties": {
+    "show_id": { "type": "string", "minLength": 1 },
+    "fps": { "type": "number", "exclusiveMinimum": 0, "description": "Timecode rate." },
+    "drop_frame": { "type": "boolean" },
+    "start_state": { "type": "string" },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          { "type": "string", "minLength": 1 },
+          { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["stable", "transient", "safe"] } } }
+        ]
+      }
+    },
+    "clock": {
+      "type": "object",
+      "properties": {
+        "authority": { "type": "string", "description": "The single source of show time: timecode, audio, server or operator." },
+        "source": { "type": "string", "description": "LTC, MTC, PTP, NTP, audio file position or internal." },
+        "tolerance_ms": { "type": "number", "minimum": 0, "description": "Offset between devices the show allows." },
+        "drift_ppm": { "type": "number", "minimum": 0, "description": "Free-running drift of a device clock." },
+        "resync_points_s": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+        "resync": { "enum": ["hard", "slew", "none"] }
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "type": "string" },
+          "latency_ms": { "type": "number", "minimum": 0 },
+          "jitter_ms": { "type": "number", "minimum": 0 },
+          "timeout_ms": { "type": "number", "minimum": 0, "description": "Silence after which the device is declared lost." }
+        }
+      }
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "at": { "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "string" }] },
+          "trigger": { "enum": ["timecode", "operator", "external"] },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "priority": { "type": "integer" },
+          "retrigger": { "enum": ["ignore", "restart", "toggle", "queue"] },
+          "early": { "enum": ["ignore", "hold", "fire"] },
+          "late": { "enum": ["skip", "catchup", "chase", "fire"] },
+          "late_window_ms": { "type": "number", "minimum": 0 },
+          "idempotent": { "type": "boolean" },
+          "chase": { "type": "boolean", "description": "Whether this cue's state is re-established when playback jumps or resumes past it." },
+          "recovery_point": { "type": "boolean", "description": "A position from which playback can safely resume because every layer's state is set here." },
+          "device": { "type": "string" },
+          "duration": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "operator_controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action"],
+        "properties": { "id": { "type": "string" }, "action": { "enum": ["go", "hold", "resume", "back", "skip", "reset", "takeover", "release"] }, "feedback": { "type": "string", "description": "The visible indicator that confirms the control took effect." } }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "properties": {
+        "safe_state": { "type": "string" },
+        "on_device_loss": { "enum": ["hold", "safe", "continue"] },
+        "on_clock_loss": { "enum": ["hold", "freerun", "safe"] },
+        "reconnect": { "enum": ["resync-to-clock", "restart-from-recovery-point", "manual"] },
+        "max_recovery_gap_s": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "rehearsal_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "covers": { "type": "array", "items": { "enum": ["duplicate", "skipped", "late", "early", "restart", "clock-jump", "device-loss", "takeover"] } },
+          "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["t", "do"],
+              "properties": {
+                "t": { "type": "number", "minimum": 0 },
+                "do": { "enum": ["start", "trigger", "clock_jump", "clock_loss", "clock_return", "device_loss", "device_return", "operator", "restart"] },
+                "cue": { "type": "string" },
+                "source": { "type": "string" },
+                "device": { "type": "string" },
+                "delta_s": { "type": "number" },
+                "offset_ms": { "type": "number" },
+                "position": { "type": "number", "minimum": 0 },
+                "action": { "enum": ["hold", "resume", "takeover", "release", "reset", "back", "skip"] }
+              }
+            }
+          },
+          "expect": {
+            "type": "object",
+            "properties": {
+              "final_state": { "type": "string" },
+              "automation": { "enum": ["auto", "manual"] },
+              "held": { "type": "boolean" },
+              "max_time_to_safe_ms": { "type": "number", "minimum": 0 },
+              "max_sync_error_ms": { "type": "number", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "show_id": "lobby-wall",
+      "fps": 30,
+      "start_state": "idle",
+      "states": ["idle", "intro", "main", { "id": "safe-hold", "kind": "safe" }],
+      "clock": { "authority": "timecode", "source": "LTC", "tolerance_ms": 40, "drift_ppm": 20, "resync_points_s": [0, 300] },
+      "devices": [{ "id": "led-wall", "latency_ms": 50, "jitter_ms": 6, "timeout_ms": 500 }],
+      "cues": [
+        { "id": "intro", "at": "00:00:00:00", "from": "idle", "to": "intro", "recovery_point": true, "late": "chase", "idempotent": true },
+        { "id": "main", "at": "00:01:00:00", "from": "intro", "to": "main", "recovery_point": true, "late": "chase", "idempotent": true }
+      ],
+      "operator_controls": [{ "id": "b1", "action": "hold", "feedback": "hold-lamp" }, { "id": "b2", "action": "reset", "feedback": "state-readout" }],
+      "recovery": { "safe_state": "safe-hold", "on_device_loss": "safe", "on_clock_loss": "hold", "reconnect": "resync-to-clock" }
+    }
+  ]
+}

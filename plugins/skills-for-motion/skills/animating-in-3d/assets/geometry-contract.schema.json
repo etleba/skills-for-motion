@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Geometry Contract",
+  "type": "object",
+  "required": [
+    "representation",
+    "topology_policy"
+  ],
+  "properties": {
+    "representation": {
+      "enum": [
+        "mesh",
+        "curve",
+        "point-cloud",
+        "instances",
+        "volume",
+        "sdf",
+        "implicit",
+        "hybrid"
+      ]
+    },
+    "topology_policy": {
+      "enum": [
+        "fixed",
+        "may-change",
+        "changes-at-declared-events"
+      ]
+    },
+    "coordinate_space": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stable_ids_required": {
+      "type": "boolean"
+    },
+    "attributes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "domain"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "enum": [
+              "point",
+              "edge",
+              "face",
+              "corner",
+              "instance",
+              "curve",
+              "spline",
+              "voxel",
+              "primitive"
+            ]
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "delivery_requirements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "topology_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "frame",
+          "description"
+        ],
+        "properties": {
+          "frame": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

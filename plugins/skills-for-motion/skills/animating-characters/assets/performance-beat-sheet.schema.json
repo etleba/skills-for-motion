@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Performance Beat Sheet",
+  "type": "object",
+  "required": ["fps", "beats", "poses"],
+  "properties": {
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "duration_frames": {"type": "integer", "minimum": 0},
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/beat"}
+    },
+    "poses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/pose"}
+    },
+    "gaze": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/gaze"}
+    },
+    "contacts": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/contact"}
+    },
+    "secondary_action": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/secondary"}
+    },
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "beat": {
+      "type": "object",
+      "required": ["id", "start_frame", "end_frame", "objective", "action", "audience_read"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "start_frame": {"type": "integer"},
+        "end_frame": {"type": "integer"},
+        "objective": {"type": "string", "minLength": 1},
+        "resistance": {"type": "string"},
+        "action": {"type": "string", "minLength": 1},
+        "audience_read": {"type": "string", "minLength": 1},
+        "gaze_target": {"type": ["string", "null"]},
+        "contact_state": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "pose": {
+      "type": "object",
+      "required": ["id", "frame", "kind", "purpose"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "frame": {"type": "integer"},
+        "end_frame": {"type": "integer"},
+        "kind": {"enum": ["key", "breakdown", "hold", "contact", "accent", "transition"]},
+        "purpose": {"type": "string", "minLength": 1},
+        "line_of_action": {"type": "string"},
+        "support": {"type": "string"},
+        "silhouette_risk": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "gaze": {
+      "type": "object",
+      "required": ["start_frame", "target"],
+      "properties": {
+        "start_frame": {"type": "integer"},
+        "end_frame": {"type": "integer"},
+        "target": {"type": "string", "minLength": 1},
+        "purpose": {"type": "string"},
+        "leads_body": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "contact": {
+      "type": "object",
+      "required": ["id", "start_frame", "end_frame"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "start_frame": {"type": "integer"},
+        "end_frame": {"type": "integer"},
+        "joint": {"type": "string"},
+        "target": {"type": "string"},
+        "allow_slide": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "secondary": {
+      "type": "object",
+      "required": ["id", "driver", "follower"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "driver": {"type": "string", "minLength": 1},
+        "follower": {"type": "string", "minLength": 1},
+        "lead_lag_seconds": {"type": "number"},
+        "stiffness": {"type": "number", "minimum": 0},
+        "damping": {"type": "number", "minimum": 0},
+        "purpose": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "token-set.schema.json",
+  "description": "Token set read by scripts/token_resolver.py in the resolve and contrast modes: named tokens with a type and a value (a literal or a {reference} to another token), and contexts whose entries replace a token's value when the context is chosen.",
+  "type": "object",
+  "properties": {
+    "tokens": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value"],
+        "properties": {
+          "type": { "enum": ["color", "dimension", "duration", "number", "string", "cubic-bezier", "shadow", "transition", "typography", "gradient"] },
+          "value": {},
+          "role": { "type": "string", "description": "Use 'primitive' for a raw value that other tokens refer to." },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "contexts": {
+      "type": "object",
+      "additionalProperties": { "type": "object", "description": "Token name to the value that replaces it in this context." }
+    },
+    "context": { "type": "array", "items": { "type": "string" }, "description": "Contexts applied in order; a later one wins." },
+    "rem_px": { "type": "number", "exclusiveMinimum": 0 }
+  },
+  "examples": [
+    {
+      "tokens": {
+        "color.ink": { "type": "color", "value": "#1f2328", "role": "primitive" },
+        "color.text": { "type": "color", "value": "{color.ink}" },
+        "color.surface": { "type": "color", "value": "#ffffff" },
+        "motion.feedback.short": { "type": "duration", "value": "120ms" }
+      },
+      "contexts": {
+        "dark": { "color.ink": "#e6edf3", "color.surface": "#0d1117" },
+        "reduced-motion": { "motion.feedback.short": "0ms" }
+      },
+      "context": ["dark"]
+    }
+  ]
+}

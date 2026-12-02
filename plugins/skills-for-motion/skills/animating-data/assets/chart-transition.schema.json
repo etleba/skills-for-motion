@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chart transition input",
+  "description": "Before and after datasets, the chart that draws them and optional timing. Read by transition_plan.py, chart_transition_render.py and data_motion_builder.py chart.",
+  "type": "object",
+  "required": ["chart", "before", "after"],
+  "$defs": {
+    "state": {
+      "type": "object",
+      "required": ["rows"],
+      "properties": {
+        "rows": {"type": "array", "items": {"type": "object"}},
+        "label": {"type": "string", "description": "shown on the frame, e.g. 2024"},
+        "units": {"type": "string"},
+        "definition": {"type": "string", "description": "what the measure counts; a change is a definitional break"},
+        "denominator": {"type": "string"},
+        "as_of": {"type": "string", "description": "when the data were measured"},
+        "domain": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2},
+        "order": {"type": "array", "items": {"type": ["string", "number"]}},
+        "interval_kind": {"enum": ["confidence", "prediction", "credible", "empirical", "range", "tolerance"]},
+        "interval_level": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+      }
+    },
+    "axis": {
+      "type": "object",
+      "properties": {
+        "field": {"type": ["string", "null"]},
+        "scale": {"enum": ["linear", "log", "band", "time"]},
+        "label": {"type": "string"},
+        "zero": {"type": "boolean"},
+        "nice": {"type": "boolean"},
+        "ticks": {"type": "integer", "minimum": 2},
+        "domain": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2}
+      }
+    }
+  },
+  "properties": {
+    "chart": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["bar", "point", "line"]},
+        "key": {"type": ["string", "array"], "items": {"type": "string"}},
+        "series": {"type": "string"},
+        "label": {"type": "string"},
+        "x": {"$ref": "#/$defs/axis"},
+        "y": {"$ref": "#/$defs/axis"},
+        "interval": {
+          "type": "object",
+          "required": ["lower", "upper"],
+          "properties": {
+            "lower": {"type": "string"},
+            "upper": {"type": "string"},
+            "kind": {"enum": ["confidence", "prediction", "credible", "empirical", "range", "tolerance"]},
+            "level": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          }
+        },
+        "order": {"enum": ["data", "key", "value-desc", "value-asc"]},
+        "aggregation": {"enum": ["sum", "mean", "max", "min"]},
+        "comparison": {"enum": ["none", "ghost"]},
+        "format": {
+          "type": "object",
+          "properties": {
+            "decimals": {"type": "integer", "minimum": 0, "maximum": 10},
+            "integer": {"type": "boolean"},
+            "percent": {"type": "boolean"},
+            "grouping": {"type": "boolean"},
+            "suffix": {"type": "string"}
+          }
+        },
+        "labels": {"type": "boolean"},
+        "title": {"type": "string"},
+        "colour": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+        "colours": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}},
+        "width": {"type": "integer", "minimum": 120, "maximum": 4096},
+        "height": {"type": "integer", "minimum": 90, "maximum": 4096},
+        "margin": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+        "band_padding": {"type": "number", "minimum": 0, "maximum": 0.9}
+      }
+    },
+    "before": {"$ref": "#/$defs/state"},
+    "after": {"$ref": "#/$defs/state"},
+    "mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {"enum": ["merge", "split", "rename"]},
+          "sources": {"type": "array", "items": {"type": ["string", "number"]}, "minItems": 2},
+          "target": {"type": ["string", "number"]},
+          "source": {"type": ["string", "number"]},
+          "targets": {"type": "array", "items": {"type": ["string", "number"]}, "minItems": 2}
+        }
+      }
+    },
+    "timing": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    "holds": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}},
+    "stagger": {
+      "type": "object",
+      "properties": {"per_item_delay": {"type": "number", "minimum": 0}, "max_spread": {"type": "number", "minimum": 0}}
+    },
+    "schedule": {
+      "type": "array",
+      "description": "authored stage times; when present it is checked against the data instead of being planned",
+      "items": {"type": "object", "required": ["id", "start", "end"]}
+    },
+    "fps": {"type": "number", "minimum": 1, "maximum": 120},
+    "max_concurrency": {"type": "integer", "minimum": 1}
+  }
+}

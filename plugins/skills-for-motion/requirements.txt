@@ -1,0 +1,28 @@
+# Third-party packages used by the bundled scripts. Everything else is the standard library, apart from the optional packages listed at the end.
+#
+# Lower bounds pass the whole self-test suite: 331 of 331 on Python 3.10 with
+# `uv pip install --resolution lowest-direct`, on Linux, 2026-12-02. pip-audit 2.10.1 found no known
+# advisories in the lower bounds of numpy, SciPy, fontTools (4.60.2 fixes CVE-2023-45139 and
+# CVE-2025-66034) and imageio-ffmpeg. Pillow 12.3 is the newest Pillow for Python 3.10 and has known
+# advisories fixed only in Pillow 13.0, which needs Python 3.11; on 3.11 or newer pip installs
+# Pillow 13 (see SECURITY.md). Observed failures with lower Pillow versions (a fix may land
+# between the versions named; only these were tried):
+#   Pillow 9.1   ImageFont.load_default(size=...) missing (animating-icons-and-badges)
+#   Pillow 10.1  ImageCms.Flags missing (grading-colour-and-light)
+#   Pillow 11.0  EXIF settings not read back (animating-frame-by-frame, capture_check)
+#   Pillow 11.3  the strip-location policy leaves GPS data in place (compositing-and-encoding,
+#                geometry_transform; also with numpy 2.2.6); 12.0 is the first version tried that passes
+# Newest versions tested: numpy 2.5.5, Pillow 13.0.0, SciPy 1.18.1, fontTools 4.69.1,
+# imageio-ffmpeg 0.8.2 (Python 3.13, 2026-12-02). No upper bounds are set; CI installs the newest
+# releases, so a release that breaks a self-test shows up there.
+#
+# Python 3.10 or newer is required (Pillow 12 needs it, and coordinate-motion/scripts/workspace.py checks it).
+# Browser capture (making-motion-interactive/scripts/browser_frame_capture.py) needs a Chrome,
+# Edge or Chromium executable, which pip cannot install; see CONTRIBUTING.md.
+# Optional, not installed by default (their self-tests pass or report NOT RUN without them):
+#   jsonschema (animating-icons-and-badges); lpips, torch and DISTS_pytorch (generating-with-ai/image_similarity.py)
+numpy>=1.26
+Pillow>=12.3
+scipy>=1.11
+fonttools>=4.60.2
+imageio-ffmpeg>=0.4.9

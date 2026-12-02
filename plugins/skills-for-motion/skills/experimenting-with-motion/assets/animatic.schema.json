@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Animatic",
+  "description": "Input of animatic_strip.py build: beats in order, each a still, a short sequence or a text card with a hold, the time base, the sound cues and which timings are locked.",
+  "type": "object",
+  "required": ["fps", "beats"],
+  "additionalProperties": false,
+  "properties": {
+    "fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 120, "description": "time base of the animatic; match the downstream edit or render"},
+    "editorial_fps": {"type": "number", "exclusiveMinimum": 0, "maximum": 120, "description": "the downstream time base, when it differs; beat boundaries are checked against it"},
+    "size": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 16, "maximum": 3840}},
+    "target_s": {"type": "number", "exclusiveMinimum": 0, "description": "the length the piece has to be; the total is checked against it"},
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "source"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "source": {
+            "oneOf": [
+              {"type": "string", "minLength": 1, "description": "an image, a folder of numbered images or an animated image"},
+              {"type": "object", "required": ["card"], "additionalProperties": false, "properties": {"card": {"type": "string"}, "colour": {"type": "string"}}}
+            ]
+          },
+          "hold_s": {"type": "number", "exclusiveMinimum": 0, "description": "how long the beat lasts; a sequence that is shorter holds its last frame, one that is longer is cut"},
+          "frames": {"type": "integer", "minimum": 1, "description": "length in frames instead of seconds"},
+          "label": {"type": "string"},
+          "role": {"enum": ["focal", "supporting", "anchor", "ambient", "reading"], "description": "attention role of the beat"},
+          "locked": {"type": "boolean", "description": "event order and approximate duration are approved; unlocked beats are provisional"},
+          "min_hold_s": {"type": "number", "exclusiveMinimum": 0, "description": "the shortest this beat may be and still read"},
+          "cue": {
+            "type": "object",
+            "required": ["label"],
+            "additionalProperties": false,
+            "properties": {"label": {"type": "string"}, "offset_s": {"type": "number"}, "kind": {"enum": ["diegetic", "external", "silence"]}}
+          }
+        }
+      }
+    },
+    "alternates": {
+      "type": "object",
+      "description": "per beat id, the other timings to compare: each re-times that beat and renders the whole animatic again",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {"type": "object", "required": ["label", "hold_s"], "additionalProperties": false,
+                  "properties": {"label": {"type": "string"}, "hold_s": {"type": "number", "exclusiveMinimum": 0}}}
+      }
+    }
+  }
+}

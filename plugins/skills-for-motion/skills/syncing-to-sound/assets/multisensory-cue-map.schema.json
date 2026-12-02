@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "multisensory-cue-map.schema.json",
+  "title": "Multisensory cue map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "timebase", "cues"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "unit", "origin"],
+      "properties": {
+        "authority": {"type": "string", "enum": ["media", "editorial-timecode", "animation-frame", "simulation-event", "transport-timecode", "wall-clock", "other"]},
+        "unit": {"type": "string", "enum": ["seconds", "frames", "samples", "timecode"]},
+        "origin": {"type": ["number", "string"]},
+        "frame_rate": {"type": "number", "exclusiveMinimum": 0},
+        "sample_rate": {"type": "number", "exclusiveMinimum": 0},
+        "drop_frame": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "channels", "purpose", "relationship"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "enum": ["event", "interval"]},
+          "time": {"type": ["number", "string"]},
+          "start": {"type": ["number", "string"]},
+          "end": {"type": ["number", "string"]},
+          "channels": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "enum": ["visual", "audio", "speech", "music", "haptic", "caption", "audio-description", "silence", "other"]}
+          },
+          "purpose": {"type": "string", "minLength": 1},
+          "relationship": {"type": "string", "enum": ["coincidence", "anticipation", "aftermath", "counterpoint", "independent", "continuous", "absence"]},
+          "source_event_id": {"type": "string"},
+          "target_offset_ms": {"type": "number"},
+          "sound_role": {"type": "string", "enum": ["world", "external", "absence", "not-applicable"]},
+          "sound_source": {"type": "string"},
+          "space_note": {"type": "string"},
+          "speech_anchor": {"type": "string"},
+          "haptic_actuator": {"type": "string"},
+          "movable_by_ms": {"type": "number", "minimum": 0},
+          "importance": {"type": "string", "enum": ["primary", "secondary", "supporting"]},
+          "repeat_note": {"type": "string"},
+          "fallback": {"type": "string"},
+          "notes": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"kind": {"const": "event"}}, "required": ["kind"]},
+            "then": {"required": ["time"]}
+          },
+          {
+            "if": {"properties": {"kind": {"const": "interval"}}, "required": ["kind"]},
+            "then": {"required": ["start", "end"]}
+          }
+        ]
+      }
+    },
+    "access_alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unavailable_channel", "preserved_job", "alternative"],
+        "properties": {
+          "unavailable_channel": {"type": "string"},
+          "preserved_job": {"type": "string", "minLength": 1},
+          "alternative": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "loop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {"type": "string", "enum": ["none", "shared-period", "audio-independent", "visual-independent", "one-shot-over-loop", "narrative-reset"]},
+        "period": {"type": ["number", "string"]},
+        "seam_note": {"type": "string"}
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_player": {"type": "string"},
+        "audio_route": {"type": "string"},
+        "haptic_device": {"type": "string"},
+        "caption_route": {"type": "string"},
+        "validated_playback": {"type": "boolean"},
+        "remaining_risks": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

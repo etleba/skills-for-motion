@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dynamic 3D Track Audit Input",
+  "type": "object",
+  "required": ["frame_start", "frame_end", "tracks"],
+  "properties": {
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "frame_start": {"type": "integer"},
+    "frame_end": {"type": "integer"},
+    "jump_threshold": {"type": "number", "minimum": 0},
+    "camera_track": {"type": "string", "minLength": 1},
+    "track_ranges": {"type": "object", "additionalProperties": {"type": "array", "prefixItems": [{"type": "integer"}, {"type": "integer"}], "minItems": 2, "maxItems": 2}},
+    "tracks": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sample"}}}
+  },
+  "$defs": {
+    "sample": {"type": "object", "required": ["frame", "position"], "properties": {"frame": {"type": "integer"}, "position": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

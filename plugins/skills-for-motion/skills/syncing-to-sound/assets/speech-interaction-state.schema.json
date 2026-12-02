@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "speech-interaction-state.schema.json",
+  "title": "Speech interaction state contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["start_state", "alternative_input_state", "recovery_states", "states", "transitions"],
+  "properties": {
+    "start_state": {"type": "string", "minLength": 1},
+    "alternative_input_state": {"type": "string", "minLength": 1},
+    "recovery_states": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "permission_required": {"type": "boolean"},
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "feedback"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {
+            "type": "string",
+            "enum": ["unavailable", "permission", "ready", "listening", "interpreting", "confirmed", "ambiguous", "correction", "responding", "error", "cancelled", "alternative-input", "other"]
+          },
+          "feedback": {"type": "string", "minLength": 1},
+          "action_commit_allowed": {"type": "boolean"}
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "event"],
+        "properties": {
+          "from": {"type": "string", "minLength": 1},
+          "to": {"type": "string", "minLength": 1},
+          "event": {"type": "string", "minLength": 1},
+          "guard": {"type": "string"},
+          "retrigger": {"type": "string", "enum": ["ignore", "restart", "continue", "reject", "not-applicable"]}
+        }
+      }
+    },
+    "feedback_cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["state", "modality", "purpose", "delay_ms"],
+        "properties": {
+          "state": {"type": "string", "minLength": 1},
+          "modality": {"type": "string", "enum": ["visual", "audio", "haptic", "text", "multimodal"]},
+          "purpose": {"type": "string", "minLength": 1},
+          "delay_ms": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "authority": {"type": "string", "minLength": 1},
+        "resume_policy": {"type": "string"},
+        "reconnect_policy": {"type": "string"},
+        "retrigger_policy": {"type": "string"}
+      }
+    },
+    "actual_environment_checks": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

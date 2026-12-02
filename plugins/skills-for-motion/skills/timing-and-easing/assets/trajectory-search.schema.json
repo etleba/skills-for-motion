@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trajectory search specification",
+  "type": "object",
+  "required": ["start", "end", "duration"],
+  "additionalProperties": false,
+  "properties": {
+    "start": {"$ref": "#/$defs/vector"},
+    "end": {"$ref": "#/$defs/vector"},
+    "duration": {"type": "number", "exclusiveMinimum": 0},
+    "samples": {"type": "integer", "minimum": 4, "maximum": 5001, "default": 61},
+    "iterations": {"type": "integer", "minimum": 0, "maximum": 200000, "default": 3000},
+    "seed": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647, "default": 7},
+    "search_radius": {"type": "number", "minimum": 0, "default": 1},
+    "obstacles": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["center", "radius"], "additionalProperties": false,
+        "properties": {
+          "center": {"$ref": "#/$defs/vector"},
+          "radius": {"type": "number", "exclusiveMinimum": 0}
+        }
+      }
+    },
+    "weights": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "length": {"type": "number", "minimum": 0},
+        "max_speed_per_second": {"type": "number", "minimum": 0},
+        "max_acceleration_per_second2": {"type": "number", "minimum": 0},
+        "max_jerk_per_second3": {"type": "number", "minimum": 0},
+        "obstacle_penalty": {"type": "number", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "vector": {
+      "type": "array", "minItems": 2,
+      "items": {"type": "number"}
+    }
+  },
+  "examples": [{
+    "start": [0, 0],
+    "end": [8, 4],
+    "duration": 1.2,
+    "samples": 81,
+    "iterations": 2000,
+    "seed": 7,
+    "search_radius": 2,
+    "obstacles": [{"center": [4, 2], "radius": 0.75}],
+    "weights": {
+      "length": 1,
+      "max_jerk_per_second3": 0.02,
+      "obstacle_penalty": 100
+    }
+  }]
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rig and Performance Capture Data",
+  "type": "object",
+  "required": ["record_id"],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "rig_version": {"type": "string"},
+    "fps": {"type": "number", "exclusiveMinimum": 0},
+    "coordinate_space": {
+      "type": "object",
+      "properties": {
+        "units": {"type": "string"},
+        "handedness": {"enum": ["left", "right"]},
+        "up_axis": {"enum": ["x", "y", "z"]}
+      },
+      "additionalProperties": true
+    },
+    "control_hierarchy": {
+      "type": "object",
+      "properties": {
+        "nodes": {"type": "array", "items": {"type": "object"}},
+        "constraints": {"type": "array", "items": {"type": "object"}},
+        "space_switches": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": true
+    },
+    "deformation_tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pose", "observation"],
+        "properties": {
+          "pose": {"type": "string"},
+          "observation": {"type": "string"},
+          "corrective": {"type": ["string", "null"]}
+        },
+        "additionalProperties": true
+      }
+    },
+    "capture_source": {
+      "type": "object",
+      "properties": {
+        "clip_id": {"type": "string"},
+        "channels": {"type": "array", "items": {"type": "string"}},
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "latency_seconds": {"type": "number"}
+      },
+      "additionalProperties": true
+    },
+    "retarget_map": {
+      "type": "object",
+      "properties": {
+        "source_rest": {"type": "object"},
+        "target_rest": {"type": "object"},
+        "source_pose": {"type": "object"},
+        "global_scale": {"type": "number", "exclusiveMinimum": 0},
+        "chains": {"type": "array", "items": {"type": "object"}},
+        "contacts": {"type": "object"}
+      },
+      "additionalProperties": true
+    },
+    "dialogue_cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "start", "end"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "start": {"type": "number"},
+          "end": {"type": "number"},
+          "speaker": {"type": "string"},
+          "kind": {"type": "string"},
+          "stress": {"type": "number"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "cleanup_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["channel", "authority"],
+        "properties": {
+          "channel": {"type": "string", "minLength": 1},
+          "authority": {"enum": ["capture", "smooth"]},
+          "radius": {"type": "integer", "minimum": 0},
+          "strength": {"type": "number", "minimum": 0, "maximum": 1},
+          "protected_windows": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "properties": {
+        "receiver": {"type": "string"},
+        "frame_start": {"type": "integer"},
+        "frame_end": {"type": "integer"},
+        "baked": {"type": "boolean"},
+        "editable_source_retained": {"type": "boolean"},
+        "unsupported_features": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "anyOf": [
+    {"required": ["control_hierarchy"]},
+    {"required": ["capture_source"]},
+    {"required": ["retarget_map"]},
+    {"required": ["deformation_tests"]}
+  ],
+  "additionalProperties": true
+}

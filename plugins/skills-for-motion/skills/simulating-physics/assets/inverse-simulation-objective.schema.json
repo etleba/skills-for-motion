@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inverse Simulation Objective Contract",
+  "type": "object",
+  "required": ["variables", "bounds", "terms"],
+  "properties": {
+    "variables": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "bounds": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/bound"}},
+    "terms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/term"}},
+    "hard_constraints": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "search": {"$ref": "#/$defs/search"},
+    "held_out_conditions": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "bound": {
+      "type": "object",
+      "required": ["min", "max"],
+      "properties": {
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "initial": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1},
+        "prior": {"type": "number"}
+      },
+      "additionalProperties": false
+    },
+    "term": {
+      "type": "object",
+      "required": ["name", "weight", "kind"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "weight": {"type": "number", "minimum": 0},
+        "kind": {"enum": ["trajectory", "event-time", "contact", "silhouette", "energy", "constraint", "regularization", "perceptual", "other"]},
+        "target": {},
+        "normalization": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "search": {
+      "type": "object",
+      "required": ["strategy", "max_evaluations"],
+      "properties": {
+        "strategy": {"enum": ["grid", "random", "latin-hypercube", "coordinate", "evolutionary", "bayesian", "gradient", "other"]},
+        "max_evaluations": {"type": "integer", "minimum": 1},
+        "seed": {"type": "integer"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

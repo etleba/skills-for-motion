@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Continuity sheet",
+  "description": "Input contract for continuity_matrix.py: what each entity (character, prop, set, light, sound) is like at each beat, which changes the story allows, which carriers must persist across a stretch, which breaks are deliberate, and which properties keep their residue. The earlier states/transitions form is still read.",
+  "type": "object",
+  "properties": {
+    "beats": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "entities": {"type": "object", "description": "Entity name to its properties at this beat, for example {\"cup\": {\"location\": \"table\", \"visible\": true}}. A scalar is read as {\"value\": scalar}."},
+          "carriers": {"type": "array", "items": {"type": "string"}, "description": "Carrier ids present at this beat."},
+          "direction": {"type": "string", "description": "Screen direction of the travel or look, for example left-to-right."},
+          "cross_axis": {"type": "boolean", "description": "True when this beat deliberately crosses the action axis."},
+          "introduces": {"type": "array", "items": {"type": "string"}},
+          "removes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "allowed_changes": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}, "description": "\"entity.property\" to the changes the story causes, written \"from->to\"."},
+    "unexplained_change_severity": {"type": "string", "enum": ["PASS", "WARN", "FAIL"]},
+    "carriers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "across"],
+        "properties": {
+          "id": {"type": "string"},
+          "kind": {"type": "string", "description": "prop, sound, colour, light, motion vector, screen direction, typography"},
+          "across": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Beat ids the carrier must be present in."}
+        }
+      }
+    },
+    "intentional_breaks": {
+      "type": "array",
+      "items": {"type": "object", "required": ["beat", "entity", "property", "reason"], "properties": {"beat": {"type": "string"}, "entity": {"type": "string"}, "property": {"type": "string"}, "reason": {"type": "string", "minLength": 1}}}
+    },
+    "persistent": {"type": "array", "items": {"type": "string"}, "description": "\"entity.property\" values that must not return to an earlier value once changed: damage, wear, residue."},
+    "states": {"type": "array"},
+    "transitions": {"type": "array"}
+  }
+}

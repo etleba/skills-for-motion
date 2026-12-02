@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Solver Experiment",
+  "description": "Plan for a convergence or parameter experiment run in the production solver. The three limits use the same names as scripts/timestep_stability_sweep.py, so the measured runs can be checked against the limits set here.",
+  "type": "object",
+  "required": ["solver", "horizon", "metrics"],
+  "anyOf": [
+    {"required": ["dt"]},
+    {"required": ["dts"]}
+  ],
+  "properties": {
+    "solver": {"type": "string", "minLength": 1},
+    "version": {"type": "string"},
+    "question": {
+      "type": "string",
+      "description": "The decision the experiment settles, for example whether two substeps hold the hero impact."
+    },
+    "dt": {"type": "number", "exclusiveMinimum": 0},
+    "dts": {
+      "type": "array",
+      "items": {"type": "number", "exclusiveMinimum": 0},
+      "minItems": 2,
+      "uniqueItems": true,
+      "description": "Step sizes in seconds to compare. The smallest is the reference."
+    },
+    "substeps": {"type": "integer", "minimum": 1},
+    "iterations": {"type": "integer", "minimum": 1},
+    "spatial_resolutions": {
+      "type": "array",
+      "items": {"type": "number", "exclusiveMinimum": 0},
+      "minItems": 2,
+      "description": "Cell sizes or particle spacings to compare when spatial convergence matters too."
+    },
+    "horizon": {"type": "number", "exclusiveMinimum": 0, "description": "Simulated duration in seconds."},
+    "seed": {"type": ["integer", "null"]},
+    "metrics": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Measured channels or events: a tracked point, total energy, a contact time, a constraint residual."
+    },
+    "max_rms_error": {"type": "number", "exclusiveMinimum": 0},
+    "max_abs_energy_drift": {"type": "number", "exclusiveMinimum": 0},
+    "max_travel_fraction": {"type": "number", "exclusiveMinimum": 0},
+    "parameter_overrides": {"type": "object"},
+    "hardware": {"type": "string"}
+  }
+}

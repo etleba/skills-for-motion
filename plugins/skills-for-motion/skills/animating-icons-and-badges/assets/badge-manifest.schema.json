@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Badge delivery manifest",
+  "description": "Input to scripts/validate_badge_bundle.py: the files a badge ships as, how they pair, the embed snippet and the budgets they must meet. Paths are relative to base_dir, which is relative to this manifest.",
+  "type": "object",
+  "required": ["assets"],
+  "additionalProperties": false,
+  "properties": {
+    "base_dir": {"type": "string", "default": "."},
+    "badge": {"type": "string", "description": "What the badge reports, for example build status of main."},
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "path"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"enum": ["animated", "static", "poster", "other"]},
+          "path": {"type": "string", "minLength": 1},
+          "format": {"enum": ["SVG", "PNG", "APNG", "GIF", "WEBP", "JPEG"]},
+          "theme": {"enum": ["light", "dark", "any"]},
+          "width": {"type": "number", "exclusiveMinimum": 0},
+          "height": {"type": "number", "exclusiveMinimum": 0},
+          "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+          "plays": {"type": "integer", "minimum": 0, "description": "Total plays for raster animation; 0 means forever."},
+          "max_bytes": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "description": "Each animated asset with the static image shown for reduced motion and as a fallback.",
+      "items": {
+        "type": "object",
+        "required": ["animated", "static"],
+        "additionalProperties": false,
+        "properties": {"animated": {"type": "string"}, "static": {"type": "string"}}
+      }
+    },
+    "require_static_pair": {"type": "boolean", "default": true},
+    "embed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "snippet": {"type": "string", "description": "Markdown or HTML exactly as it will be pasted."},
+        "snippet_path": {"type": "string"},
+        "alt": {"type": "string"},
+        "link": {"type": "string", "description": "The outer link: the only clickable part of an image badge."}
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_bytes": {"type": "integer", "minimum": 1},
+        "max_motion_ms": {"type": "number", "exclusiveMinimum": 0}
+      }
+    }
+  }
+}

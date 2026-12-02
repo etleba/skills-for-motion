@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Roto and paint shapes",
+  "description": "Input to roto_shapes.py: closed shapes keyed on frames (from 1), optional tracked samples between keys, and how each shape is drawn. Points are [x, y] pixels, x right and y down.",
+  "type": "object",
+  "required": ["width", "height", "shapes"],
+  "properties": {
+    "width": {"type": "integer", "minimum": 1, "maximum": 16384},
+    "height": {"type": "integer", "minimum": 1, "maximum": 16384},
+    "frames": {"type": "integer", "minimum": 1},
+    "shapes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "keys"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "colour": {"type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"},
+          "opacity": {"type": "number", "minimum": 0, "maximum": 1},
+          "blend": {"enum": ["normal", "multiply", "screen"], "description": "multiply for painted shadow, screen for painted light or rim."},
+          "feather": {"type": "number", "minimum": 0, "description": "Gaussian softening of the edge, in pixels."},
+          "interpolation": {"enum": ["linear", "smooth"]},
+          "keys": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["frame", "points"],
+              "properties": {
+                "frame": {"type": "integer", "minimum": 1},
+                "points": {"$ref": "#/$defs/polygon"},
+                "break": {"type": "boolean", "description": "The shape changes topology or ownership here (a limb passes behind, a hole opens): no interpolation into this key; the previous shape holds until it."}
+              }
+            }
+          },
+          "samples": {
+            "type": "array",
+            "description": "Tracked or hand-placed positions for frames between keys, with the same point count as the surrounding keys.",
+            "items": {
+              "type": "object",
+              "required": ["frame", "points"],
+              "properties": {"frame": {"type": "integer", "minimum": 1}, "points": {"$ref": "#/$defs/polygon"}}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "minItems": 2, "maxItems": 2}
+    }
+  }
+}

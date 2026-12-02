@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "long-horizon-review.schema.json",
+  "title": "Generated long-horizon review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["generation_id", "timebase", "tracks", "checkpoints"],
+  "properties": {
+    "generation_id": {"type": "string", "minLength": 1},
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit"],
+      "properties": {
+        "unit": {"type": "string", "enum": ["frames", "seconds"]},
+        "frame_rate": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "meaning", "samples"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "enum": ["static", "dynamic", "camera"]},
+          "meaning": {"type": "string", "minLength": 1},
+          "max_drift": {"type": "number", "minimum": 0},
+          "min_path": {"type": "number", "minimum": 0},
+          "samples": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["t", "position"],
+              "properties": {
+                "t": {"type": "number"},
+                "position": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+                "visible": {"type": "boolean"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time", "static_state", "dynamic_state", "camera_state"],
+        "properties": {
+          "time": {"type": "number"},
+          "static_state": {"type": "string", "minLength": 1},
+          "dynamic_state": {"type": "string", "minLength": 1},
+          "camera_state": {"type": "string", "minLength": 1},
+          "first_divergence": {"type": "string"},
+          "corrective_control": {"type": "string"}
+        }
+      }
+    },
+    "seed_runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seed", "outcome"],
+        "properties": {
+          "seed": {"type": ["integer", "string"]},
+          "outcome": {"type": "string", "minLength": 1},
+          "failure_time": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reanchor": {"type": "string"},
+        "segment_split": {"type": "string"},
+        "explicit_proxy": {"type": "string"},
+        "unsupported_region": {"type": "string"}
+      }
+    }
+  }
+}

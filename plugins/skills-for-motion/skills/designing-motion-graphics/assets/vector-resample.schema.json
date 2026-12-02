@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Input for vector_path_resampler.py",
+  "description": "Two point lists to bring to the same number of arc-length-spaced points. closed treats both as loops.",
+  "type": "object",
+  "required": ["count", "source", "target"],
+  "properties": {
+    "count": {"type": "integer", "minimum": 2, "description": "Points each side receives."},
+    "closed": {"type": "boolean", "description": "Treat source and target as closed outlines; the first point is not repeated in the output."},
+    "align": {"type": "boolean", "description": "Rotate and, if needed, reverse the target to the best start point (closed) or direction (open)."},
+    "keep_corners": {"type": "boolean", "description": "Closed outlines only: keep the outline's own corners among the samples."},
+    "source": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "items": {"type": "number"}}},
+    "target": {"type": "array", "minItems": 2, "items": {"type": "array", "minItems": 2, "items": {"type": "number"}}}
+  }
+}

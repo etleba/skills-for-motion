@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading and exposure check",
+  "description": "Input contract for reading_time_check.py. Times are seconds on the sequence clock. Reading rates and mode fractions are the caller's, chosen for this audience, language, type size and device; the script does not supply them.",
+  "type": "object",
+  "required": ["items"],
+  "properties": {
+    "rates": {
+      "type": "object",
+      "properties": {
+        "words_per_minute": {"type": "number", "exclusiveMinimum": 0},
+        "characters_per_second": {"type": "number", "exclusiveMinimum": 0},
+        "speech_words_per_minute": {"type": "number", "exclusiveMinimum": 0},
+        "mode_fraction": {"type": "object", "additionalProperties": {"type": "number", "exclusiveMinimum": 0}, "description": "Share of full-reading time that a glance or recognition needs, for example {\"glance\": 0.4}."}
+      }
+    },
+    "min_margin_ms": {"type": "number", "minimum": 0, "description": "Spare time wanted beyond the need (default 0)."},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "show", "hide"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "enum": ["text", "speech", "object", "clue", "explanation"]},
+          "mode": {"type": "string", "enum": ["full", "glance", "recognition", "texture"]},
+          "text": {"type": "string"},
+          "words": {"type": "integer", "minimum": 0},
+          "characters": {"type": "integer", "minimum": 0},
+          "needs_ms": {"type": "number", "minimum": 0, "description": "Explicit need, for anything that is not counted in words."},
+          "show": {"type": "number", "minimum": 0, "description": "When the item first appears."},
+          "settled": {"type": "number", "minimum": 0, "description": "When it is stably legible (default: show)."},
+          "hide": {"type": "number", "minimum": 0},
+          "exit_s": {"type": "number", "minimum": 0, "description": "Time at the end given to an exit that makes it illegible."},
+          "required": {"type": "boolean", "description": "True when the information is essential; a shortfall then FAILs instead of WARNs."},
+          "language": {"type": "string"}
+        }
+      }
+    },
+    "reveals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "boundary", "setup", "turn"],
+        "properties": {
+          "id": {"type": "string"},
+          "boundary": {"type": "number", "minimum": 0, "description": "Time of the cut, page turn, viewport edge or interaction that conceals the turn."},
+          "setup": {"type": "string", "description": "Item read before the boundary."},
+          "turn": {"type": "string", "description": "Item that supplies the second meaning or the reveal."},
+          "min_hold_after_ms": {"type": "number", "minimum": 0},
+          "explanation": {"type": "array", "items": {"type": "string"}, "description": "Items that explain the turn; they must not land before it registers."}
+        }
+      }
+    },
+    "clues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "item", "subject_reacts_at"],
+        "properties": {"id": {"type": "string"}, "item": {"type": "string"}, "subject_reacts_at": {"type": "number", "minimum": 0}}
+      }
+    }
+  }
+}

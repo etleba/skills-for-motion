@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Component sets for topology_correspondence.py",
+  "description": "Source and target marks described as connected components. The features come from svg_mark_inspect.py --features-out, or are written by hand for a quick test. area, cx, cy and perimeter may be in any consistent units; the tool normalises them.",
+  "type": "object",
+  "required": [
+    "source",
+    "target"
+  ],
+  "properties": {
+    "source": {
+      "$ref": "#/$defs/components"
+    },
+    "target": {
+      "$ref": "#/$defs/components"
+    },
+    "weights": {
+      "description": "Relative importance of each cost term. Defaults: area 2, position 2, shape 1, holes 3.",
+      "type": "object",
+      "properties": {
+        "area": { "type": "number", "minimum": 0 },
+        "position": { "type": "number", "minimum": 0 },
+        "shape": { "type": "number", "minimum": 0 },
+        "holes": { "type": "number", "minimum": 0 }
+      }
+    },
+    "unmatched_cost": {
+      "description": "Cost of leaving a component unmatched, which stages it as a split, merge, growth or dissolve. Default 0.6.",
+      "type": "number",
+      "minimum": 0
+    },
+    "pins": {
+      "description": "Pairs the designer fixes in advance, such as a counter to a counter or a dot to a dot.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "properties": {
+          "source": { "type": "string" },
+          "target": { "type": "string" }
+        }
+      }
+    },
+    "space": {
+      "description": "canvas compares positions as given; ink first scales each side's centroids into its own ink box.",
+      "enum": [
+        "canvas",
+        "ink"
+      ]
+    },
+    "high_cost": {
+      "description": "A matched pair costing more than this is reported as a topology change. Default 0.5.",
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "area": { "type": "number", "minimum": 0 },
+          "cx": { "type": "number" },
+          "cy": { "type": "number" },
+          "perimeter": { "type": "number", "minimum": 0 },
+          "holes": { "type": "integer", "minimum": 0 },
+          "role": { "type": "string" }
+        }
+      }
+    }
+  }
+}

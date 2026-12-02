@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Input for styleframe_motion_plan.py",
+  "description": "Style frames as held states reached at a time, with element boxes and roles. The tool compiles the differences into tracks, events and an attention order. The older annotation form, frames with only annotations, is also accepted.",
+  "type": "object",
+  "required": ["frames"],
+  "properties": {
+    "frame": {
+      "type": "object",
+      "properties": {
+        "width": {"type": "number", "exclusiveMinimum": 0},
+        "height": {"type": "number", "exclusiveMinimum": 0},
+        "fps": {"type": "number", "exclusiveMinimum": 0},
+        "background": {"type": "string"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "description": "Per role: rank (1 moves first), ease, duration in seconds, group, weight.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "rank": {"type": "number", "minimum": 1},
+          "ease": {"description": "easing name or cubic-bezier(...)"},
+          "duration": {"type": "number", "exclusiveMinimum": 0},
+          "group": {"type": "string"},
+          "weight": {"type": "number", "minimum": 0}
+        }
+      }
+    },
+    "hold": {"type": "number", "minimum": 0, "description": "seconds of stillness kept between moves (default 0.3)"},
+    "stagger": {"type": "number", "minimum": 0, "description": "seconds added per rank below the first (default 0.08)"},
+    "move_default": {"type": "number", "exclusiveMinimum": 0},
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["time"],
+        "properties": {
+          "id": {"type": "string"},
+          "time": {"type": "number"},
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "box"],
+              "properties": {
+                "id": {"type": "string"},
+                "role": {"type": "string"},
+                "box": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+                "opacity": {"type": "number", "minimum": 0, "maximum": 1},
+                "scale": {"type": "number"},
+                "rotation": {"type": "number"},
+                "fill": {"type": "string"},
+                "kind": {"enum": ["rect", "ellipse", "polygon", "path", "text"]}
+              }
+            }
+          },
+          "annotations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["element"],
+              "properties": {
+                "element": {"type": "string"},
+                "change": {"enum": ["enter", "hold", "transform", "exit"]},
+                "duration": {"type": "number", "minimum": 0},
+                "role": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

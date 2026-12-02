@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Instance System Input",
+  "type": "object",
+  "required": ["prototype", "placement"],
+  "properties": {
+    "prototype": {"type": "string", "minLength": 1},
+    "placement": {"oneOf": [{"$ref": "#/$defs/grid"}, {"$ref": "#/$defs/radial"}, {"$ref": "#/$defs/points"}]},
+    "ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "id_prefix": {"type": "string", "minLength": 1},
+    "attributes": {"type": "object", "additionalProperties": {"type": "array"}}
+  },
+  "$defs": {
+    "vec3": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}], "minItems": 3, "maxItems": 3},
+    "ivec3": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}, {"type": "integer", "minimum": 1}], "minItems": 3, "maxItems": 3},
+    "grid": {"type": "object", "required": ["mode", "counts"], "properties": {"mode": {"const": "grid"}, "counts": {"$ref": "#/$defs/ivec3"}, "spacing": {"$ref": "#/$defs/vec3"}, "origin": {"$ref": "#/$defs/vec3"}}, "additionalProperties": false},
+    "radial": {"type": "object", "required": ["mode", "count", "radius"], "properties": {"mode": {"const": "radial"}, "count": {"type": "integer", "minimum": 1}, "radius": {"type": "number", "minimum": 0}, "center": {"$ref": "#/$defs/vec3"}, "phase_deg": {"type": "number"}}, "additionalProperties": false},
+    "points": {"type": "object", "required": ["mode", "points"], "properties": {"mode": {"const": "points"}, "points": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vec3"}}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

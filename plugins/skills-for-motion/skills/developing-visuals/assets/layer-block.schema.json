@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layer block and annotation",
+  "description": "Input contract for layer_block.py. block and mergers read canvas, fps, duration, layers (separable RGBA images with keyframed transforms) and an optional camera; annotate reads the path, plane, reveal and attention annotations drawn over a still.",
+  "type": "object",
+  "properties": {
+    "canvas": {
+      "type": "array",
+      "prefixItems": [{ "type": "integer", "minimum": 16 }, { "type": "integer", "minimum": 16 }],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Frame width and height in pixels."
+    },
+    "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 120 },
+    "duration_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+    "background": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Back to front. Each layer is one separable element of the target image.",
+      "items": {
+        "type": "object",
+        "required": ["id", "image"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "image": { "type": "string", "description": "RGBA image, relative to the spec file." },
+          "position": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Canvas position of the layer anchor; defaults to the canvas centre." },
+          "anchor": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Anchor inside the layer as fractions of its size; defaults to 0.5, 0.5." },
+          "parallax": { "type": "number", "description": "Share of the camera move this layer follows: 1 moves with the world, 0 is fixed to the screen, below 1 reads as distant." },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["t"],
+              "properties": {
+                "t": { "type": "number", "minimum": 0 },
+                "x": { "type": "number" },
+                "y": { "type": "number" },
+                "scale": { "type": "number", "exclusiveMinimum": 0 },
+                "rotation": { "type": "number", "description": "Degrees, clockwise on screen." },
+                "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+                "ease": { "enum": ["linear", "ease-in", "ease-out", "ease-in-out", "hold"], "description": "Easing of the segment that starts at this key." }
+              }
+            }
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0 },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "zoom": { "type": "number", "exclusiveMinimum": 0 },
+              "ease": { "enum": ["linear", "ease-in", "ease-out", "ease-in-out", "hold"] }
+            }
+          }
+        }
+      }
+    },
+    "mergers": {
+      "type": "object",
+      "required": ["subject", "neighbours"],
+      "properties": {
+        "subject": { "type": "string" },
+        "neighbours": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "distance_px": { "type": "number", "minimum": 0 },
+        "value_delta": { "type": "number", "minimum": 0 }
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "properties": {
+        "camera_path": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } },
+        "subject_paths": { "type": "array", "items": { "type": "object", "required": ["id", "points"], "properties": { "id": { "type": "string" }, "points": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } } } } },
+        "depth_planes": { "type": "array", "items": { "type": "object", "required": ["name", "box"], "properties": { "name": { "type": "string" }, "box": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 } } } },
+        "persistent": { "type": "array", "items": { "type": "object", "required": ["name", "box"], "properties": { "name": { "type": "string" }, "box": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 } } } },
+        "reveals": { "type": "array", "items": { "type": "object", "required": ["name", "box"], "properties": { "name": { "type": "string" }, "box": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 } } } },
+        "masks": { "type": "array", "items": { "type": "object", "required": ["name", "polygon"], "properties": { "name": { "type": "string" }, "polygon": { "type": "array", "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } } } } },
+        "attention": { "type": "array", "items": { "type": "object", "required": ["from", "to"], "properties": { "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "to": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "label": { "type": "string" } } } }
+      }
+    }
+  }
+}

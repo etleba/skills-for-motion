@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "creative-direction-decision.schema.json",
+  "title": "Creative Direction Comparison",
+  "description": "Input contract for hard-gated, Pareto-aware and sensitivity-tested comparison of visible art-direction alternatives.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["criteria", "directions"],
+  "properties": {
+    "criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/criterion"}
+    },
+    "directions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/direction"}
+    },
+    "hard_constraints": {
+      "type": "array",
+      "default": [],
+      "items": {"$ref": "#/$defs/hardConstraint"}
+    },
+    "sensitivity": {"$ref": "#/$defs/sensitivity"}
+  },
+  "$defs": {
+    "criterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "direction"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "direction": {"enum": ["max", "min"]},
+        "kind": {"enum": ["mechanical", "human-judgement", "mixed"]},
+        "epsilon": {"type": "number", "minimum": 0, "default": 0},
+        "weight": {"type": "number", "minimum": 0},
+        "swing": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Relative value of moving this criterion from its declared credible worst level to its best level."
+        },
+        "value_scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["worst", "best"],
+          "properties": {
+            "worst": {"type": "number"},
+            "best": {"type": "number"},
+            "clamp": {"type": "boolean", "default": true}
+          }
+        },
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {"type": "string"},
+          "description": "Optional human-readable meanings for important points on the value scale."
+        }
+      },
+      "allOf": [
+        {"not": {"required": ["weight", "swing"]}}
+      ]
+    },
+    "direction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "scores"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "scores": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "number"}
+        },
+        "note": {"type": "string"}
+      }
+    },
+    "hardConstraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "criterion", "op", "value"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "criterion": {"type": "string", "minLength": 1},
+        "op": {"enum": ["<=", "<", ">=", ">", "=="]},
+        "value": {"type": "number"},
+        "reason": {"type": "string"}
+      }
+    },
+    "sensitivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weight_delta": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.05,
+          "description": "Absolute change in a normalised weight for preference-sensitivity probes."
+        },
+        "omit_each_criterion": {"type": "boolean", "default": true},
+        "omit_each_alternative": {"type": "boolean", "default": true}
+      }
+    }
+  },
+  "examples": [
+    {
+      "criteria": [
+        {"id": "specificity", "direction": "max", "swing": 3, "value_scale": {"worst": 1, "best": 5}},
+        {"id": "render_cost", "direction": "min", "swing": 1, "value_scale": {"worst": 10, "best": 2}}
+      ],
+      "directions": [
+        {"id": "route-a", "scores": {"specificity": 5, "render_cost": 4}},
+        {"id": "route-b", "scores": {"specificity": 4, "render_cost": 3}}
+      ],
+      "hard_constraints": [
+        {"id": "budget", "criterion": "render_cost", "op": "<=", "value": 8}
+      ],
+      "sensitivity": {"weight_delta": 0.05}
+    }
+  ]
+}

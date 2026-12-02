@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Semantic Motion Graph",
+  "description": "Input to semantic_motion_compiler.py: motion events and the causal relations that time them.",
+  "type": "object",
+  "required": [
+    "nodes"
+  ],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "start_ms": {
+            "type": "number",
+            "description": "earliest start"
+          },
+          "duration_ms": {
+            "type": "number",
+            "minimum": 0
+          },
+          "must_end_by_ms": {
+            "type": "number",
+            "description": "a deadline, such as the end of a beat or a cut"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "after",
+              "impact_after",
+              "emit_after",
+              "follow_after",
+              "with"
+            ]
+          },
+          "delay_ms": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

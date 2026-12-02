@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Constraint and Flexible Material Contract",
+  "type": "object",
+  "required": ["asset_id", "representation", "units", "simulation_mesh", "constraints", "stress_tests"],
+  "properties": {
+    "asset_id": {"type": "string", "minLength": 1},
+    "representation": {"enum": ["pbd", "xpbd", "mass-spring", "projective", "fem", "rod-strand", "other"]},
+    "units": {"type": "string", "minLength": 1},
+    "simulation_mesh": {"$ref": "#/$defs/mesh"},
+    "constraints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/constraint"}},
+    "attachments": {"type": "array", "items": {"$ref": "#/$defs/attachment"}},
+    "colliders": {"type": "array", "items": {"$ref": "#/$defs/collider"}},
+    "damping": {"type": "number", "minimum": 0},
+    "stress_tests": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/test"}},
+    "transfer_to_render": {"$ref": "#/$defs/transfer"}
+  },
+  "$defs": {
+    "mesh": {
+      "type": "object",
+      "required": ["topology_id", "characteristic_length"],
+      "properties": {
+        "topology_id": {"type": "string", "minLength": 1},
+        "characteristic_length": {"type": "number", "exclusiveMinimum": 0},
+        "vertex_count": {"type": "integer", "minimum": 1},
+        "element_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "constraint": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "type": {"enum": ["stretch", "bend", "shear", "volume", "distance", "shape", "custom"]},
+        "stiffness": {"type": "number", "minimum": 0},
+        "compliance": {"type": "number", "minimum": 0},
+        "rest_value": {"type": "number"},
+        "order": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "attachment": {
+      "type": "object",
+      "required": ["id", "target"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "compliance": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "collider": {
+      "type": "object",
+      "required": ["id", "thickness"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "thickness": {"type": "number", "minimum": 0},
+        "friction": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "test": {
+      "type": "object",
+      "required": ["id", "kind", "expected_observable"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["stretch", "bend", "shear", "drape", "attachment", "collision", "self-collision", "other"]},
+        "expected_observable": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "transfer": {
+      "type": "object",
+      "required": ["method"],
+      "properties": {
+        "method": {"enum": ["same-mesh", "skin", "cage", "barycentric", "strand-map", "other"]},
+        "render_topology_id": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Projection venue",
+  "description": "Input for scripts/projection_mapping.py: the content canvas, each output's measured map, blend, surfaces, viewing zones, elements to read from them, tracked eye samples, limits, ambient light and the calibration version. Coordinates are continuous pixels with the origin at the top-left; world positions are metres.",
+  "type": "object",
+  "required": ["venue_id", "content", "outputs"],
+  "properties": {
+    "venue_id": {"type": "string", "minLength": 1},
+    "calibration": {
+      "type": "object",
+      "description": "Version the warp and blend with the survey they came from; echoed into every report.",
+      "properties": {
+        "version": {"type": "string"},
+        "date": {"type": "string"},
+        "method": {"type": "string"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "content": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "image": {"type": "string", "description": "content frame for warp and check, relative to this file"},
+        "protected": {
+          "type": "array",
+          "description": "critical content (type, faces, data) that must not cross a blend, gap or surface edge",
+          "items": {
+            "type": "object",
+            "required": ["id", "rect"],
+            "properties": {"id": {"type": "string"}, "rect": {"$ref": "#/$defs/rect"}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "width", "height"],
+        "anyOf": [{"required": ["correspondences"]}, {"required": ["homography"]}, {"required": ["mesh"]}],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+          "width": {"type": "integer", "minimum": 1},
+          "height": {"type": "integer", "minimum": 1},
+          "correspondences": {
+            "type": "array",
+            "minItems": 4,
+            "items": {
+              "type": "object",
+              "required": ["content", "output"],
+              "properties": {"content": {"$ref": "#/$defs/xy"}, "output": {"$ref": "#/$defs/xy"}},
+              "additionalProperties": false
+            }
+          },
+          "ransac_px": {"type": "number", "exclusiveMinimum": 0},
+          "ransac_iterations": {"type": "integer", "minimum": 1},
+          "seed": {"type": "integer"},
+          "homography": {
+            "type": "array", "minItems": 3, "maxItems": 3,
+            "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}}
+          },
+          "mesh": {
+            "type": "object",
+            "required": ["rows", "cols", "output_points"],
+            "properties": {
+              "rows": {"type": "integer", "minimum": 2},
+              "cols": {"type": "integer", "minimum": 2},
+              "content_rect": {"$ref": "#/$defs/rect"},
+              "output_points": {"type": "array", "minItems": 4, "items": {"$ref": "#/$defs/xy"}}
+            },
+            "additionalProperties": false
+          },
+          "response": {
+            "description": "the output's signal-to-light response: srgb, or a power-law gamma",
+            "anyOf": [{"const": "srgb"}, {"type": "number", "exclusiveMinimum": 0}]
+          },
+          "black_level": {"type": "number", "minimum": 0, "maximum": 1, "description": "light at signal zero, as a fraction of white"},
+          "device": {"type": "string", "description": "model, lens, brightness, mounting"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "blend": {
+      "type": "object",
+      "properties": {"exponent": {"type": "number", "exclusiveMinimum": 0, "description": "ramp shape p in e^p / sum e^p"}},
+      "additionalProperties": false
+    },
+    "surfaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "corners", "content_rect"],
+        "properties": {
+          "id": {"type": "string"},
+          "corners": {
+            "type": "object",
+            "required": ["lower_left", "lower_right", "upper_left"],
+            "properties": {
+              "lower_left": {"$ref": "#/$defs/xyz"},
+              "lower_right": {"$ref": "#/$defs/xyz"},
+              "upper_left": {"$ref": "#/$defs/xyz"}
+            },
+            "additionalProperties": false
+          },
+          "content_rect": {"$ref": "#/$defs/rect"},
+          "material": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "viewing_zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "points"],
+        "properties": {"id": {"type": "string"}, "points": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/xyz"}}},
+        "additionalProperties": false
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "surface", "content_rect"],
+        "properties": {
+          "id": {"type": "string"},
+          "surface": {"type": "string"},
+          "content_rect": {"$ref": "#/$defs/rect"},
+          "cap_height_px": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "tracked_eye": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["position"],
+        "properties": {"time": {"type": "number"}, "position": {"$ref": "#/$defs/xyz"}},
+        "additionalProperties": false
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_residual_px": {"type": "number", "minimum": 0},
+        "max_keystone_stretch": {"type": "number", "minimum": 1},
+        "min_cap_height_arcmin": {"type": "number", "minimum": 0},
+        "max_off_axis_deg": {"type": "number", "minimum": 0, "maximum": 90}
+      },
+      "additionalProperties": false
+    },
+    "ambient": {
+      "type": "object",
+      "properties": {
+        "illuminance_lux": {"type": "number", "minimum": 0},
+        "surround": {"type": "string"},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "xy": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "xyz": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+    "rect": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}, "description": "[left, top, right, bottom]"}
+  }
+}

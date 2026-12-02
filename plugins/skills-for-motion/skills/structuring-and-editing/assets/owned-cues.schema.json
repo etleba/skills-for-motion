@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Owned cues",
+  "description": "Motion, graphics, sound cues and notes that belong to shots in the OLD cut, read by cut_diff.py migrate. Each cue is a range in the old cut (frames from the sequence start with the end exclusive, or timecode) and, when it belongs to one shot, that shot's id. Cues follow the picture's source frames onto the new cut.",
+  "type": "object",
+  "required": ["cues"],
+  "properties": {
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"type": "string", "description": "title, lower-third, music hit, sfx, camera move, note..."},
+          "shot": {"type": "string", "description": "Id of the old shot the cue belongs to; keeps the cue on that shot even if its range spills over."},
+          "rec_in": {"type": "integer"},
+          "rec_out": {"type": "integer"},
+          "tc_in": {"type": "string"},
+          "tc_out": {"type": "string"}
+        },
+        "dependentRequired": {"rec_in": ["rec_out"], "tc_in": ["tc_out"]},
+        "anyOf": [{"required": ["rec_in"]}, {"required": ["tc_in"]}]
+      }
+    }
+  }
+}

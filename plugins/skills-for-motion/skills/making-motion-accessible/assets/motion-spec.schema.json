@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Motion spec",
+  "description": "Input contract for scripts/inclusive_motion_builder.py (reduce, compare, directionality): the tracks of an authored motion, each a property changing through keyframes.",
+  "type": "object",
+  "required": ["tracks"],
+  "properties": {
+    "duration_ms": {"type": "number", "exclusiveMinimum": 0},
+    "canvas_width": {"type": "number", "exclusiveMinimum": 0},
+    "authored_direction": {"enum": ["ltr", "rtl"], "description": "the reading direction the motion was authored for (default ltr)"},
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "property", "keyframes"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "property": {"type": "string", "minLength": 1, "description": "x, y, translateX, translateY, scale, zoom, rotation, parallax, opacity, ..."},
+          "role": {"enum": ["state", "feedback", "decorative"], "description": "state carries meaning, feedback confirms an action, decorative can be stopped"},
+          "repeat": {"enum": ["loop"]},
+          "essential": {"type": "boolean"},
+          "mirror": {"type": "boolean", "description": "false keeps the track's orientation in a right-to-left layout"},
+          "semantic_direction": {"type": "boolean", "description": "true when a rotation means a direction (a turning arrow)"},
+          "element_width": {"type": "number", "minimum": 0},
+          "stagger": {
+            "type": "object",
+            "required": ["index"],
+            "properties": {
+              "group": {"type": "string"},
+              "index": {"type": "integer", "minimum": 0},
+              "count": {"type": "integer", "minimum": 1},
+              "step_ms": {"type": "number", "minimum": 0}
+            }
+          },
+          "keyframes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["t", "value"],
+              "properties": {
+                "t": {"type": "number", "minimum": 0},
+                "value": {"type": "number"},
+                "easing": {"type": "string", "description": "linear, ease, ease-in, ease-out, ease-in-out, step-end, hold or cubic-bezier(x1,y1,x2,y2)"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

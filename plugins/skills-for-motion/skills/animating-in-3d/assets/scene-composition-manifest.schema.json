@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layered 3D Scene Composition Input",
+  "type": "object",
+  "required": ["layers"],
+  "properties": {
+    "times": {"type": "array", "minItems": 1, "items": {"type": "number"}},
+    "variants": {"type": "object", "additionalProperties": {"type": "string"}},
+    "layers": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/layer"}}
+  },
+  "$defs": {
+    "sample": {"type": "object", "required": ["time", "value"], "properties": {"time": {"type": "number"}, "value": {}}, "additionalProperties": false},
+    "sampledOpinion": {"type": "object", "required": ["samples"], "properties": {"samples": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sample"}}, "interpolation": {"enum": ["linear", "step"]}, "default": {}}, "additionalProperties": false},
+    "layer": {"type": "object", "required": ["id", "kind"], "properties": {"id": {"type": "string", "minLength": 1}, "kind": {"enum": ["sublayer", "reference", "payload", "variant", "override", "cache", "other"]}, "depends_on": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}, "enabled": {"type": "boolean"}, "loaded": {"type": "boolean"}, "loaded_by_default": {"type": "boolean"}, "variant_set": {"type": "string"}, "variant": {"type": "string"}, "strength": {"type": "number"}, "time_scale": {"type": "number"}, "time_offset": {"type": "number"}, "asset_identifier": {"type": "string"}, "opinions": {"type": "object", "additionalProperties": {"anyOf": [{"$ref": "#/$defs/sampledOpinion"}, {"type": ["number", "string", "boolean", "array", "object", "null"]}]}}}, "additionalProperties": false}
+  },
+  "additionalProperties": false
+}

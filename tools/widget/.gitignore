@@ -1,0 +1,4 @@
+# local output of build_widget.py (the published files live in assets/widget/ on main)
+out/
+.selftest-*.json
+__pycache__/

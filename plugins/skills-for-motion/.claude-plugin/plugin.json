@@ -1,0 +1,15 @@
+{
+  "name": "skills-for-motion",
+  "version": "1.0.0",
+  "displayName": "Skills for Motion",
+  "description": "24 motion-design Agent Skills (23 specialists and a coordinator) with 331 Python scripts that compute values and check delivered files, each with a self-test.",
+  "author": {
+    "name": "Ethan Barrett",
+    "url": "https://github.com/etleba"
+  },
+  "repository": "https://github.com/etleba/skills-for-motion",
+  "documentationUrl": "https://github.com/etleba/skills-for-motion#readme",
+  "supportUrl": "https://github.com/etleba/skills-for-motion/blob/main/SUPPORT.md",
+  "license": "MIT",
+  "keywords": ["motion-design", "animation", "motion-graphics", "kinetic-typography", "brand-motion", "video", "accessibility"]
+}

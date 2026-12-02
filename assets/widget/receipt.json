@@ -1,0 +1,153 @@
+{
+ "schema_version": "shitty-badges.evidence-receipt.v2",
+ "claim_id": "readme-widget",
+ "claim_version": "1",
+ "result_state": {
+  "skills": 24,
+  "scripts": 331,
+  "platforms": {
+   "LINUX": "331/331",
+   "WIN": "331/331",
+   "MAC": "331/331"
+  },
+  "version": "1.0.0",
+  "observed_at": "2026-12-02T19:01:43+00:00",
+  "observed_label": "2 DEC 2026",
+  "pythons": {
+   "MAC": [
+    "3.10.11",
+    "3.13.17"
+   ],
+   "LINUX": [
+    "3.10.22",
+    "3.13.18"
+   ],
+   "WIN": [
+    "3.10.11",
+    "3.13.17"
+   ]
+  },
+  "source": {
+   "run": "https://github.com/etleba/skills-for-motion/actions/runs/46945113046",
+   "commit": "481f5f8baea81f74ace29f55f39d609851a603bd"
+  }
+ },
+ "evidence_state": "current",
+ "clocks": {
+  "event_at": null,
+  "observed_at": "2026-12-02T19:01:43+00:00",
+  "generated_at": "2026-12-02T19:12:38+00:00",
+  "delivered_at": null,
+  "expires_at": null
+ },
+ "evidence": [
+  {
+   "kind": "directory-listing",
+   "locator": "plugins/skills-for-motion/skills/*/SKILL.md",
+   "observed_value": 24
+  },
+  {
+   "kind": "runner-listing",
+   "locator": "python tools/run_self_tests.py --list",
+   "observed_value": 331
+  },
+  {
+   "kind": "manifest",
+   "locator": ".claude-plugin/marketplace.json",
+   "observed_value": "1.0.0"
+  },
+  {
+   "kind": "manifest",
+   "locator": "plugins/skills-for-motion/.claude-plugin/plugin.json",
+   "observed_value": "1.0.0"
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-macos-latest-py3.10/self-test.json",
+   "observed_value": {
+    "python": "3.10.11",
+    "platform": "darwin",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 1,
+    "not_passing": []
+   }
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-macos-latest-py3.13/self-test.json",
+   "observed_value": {
+    "python": "3.13.17",
+    "platform": "darwin",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 1,
+    "not_passing": []
+   }
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-ubuntu-latest-py3.10/self-test.json",
+   "observed_value": {
+    "python": "3.10.22",
+    "platform": "linux",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 0,
+    "not_passing": []
+   }
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-ubuntu-latest-py3.13/self-test.json",
+   "observed_value": {
+    "python": "3.13.18",
+    "platform": "linux",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 1,
+    "not_passing": []
+   }
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-windows-latest-py3.10/self-test.json",
+   "observed_value": {
+    "python": "3.10.11",
+    "platform": "win32",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 1,
+    "not_passing": []
+   }
+  },
+  {
+   "kind": "self-test-run",
+   "locator": "self-test-windows-latest-py3.13/self-test.json",
+   "observed_value": {
+    "python": "3.13.17",
+    "platform": "win32",
+    "counts": {
+     "pass": 331
+    },
+    "partial": 1,
+    "flaky": 0,
+    "not_passing": []
+   }
+  }
+ ],
+ "verification": {
+  "status": "unverified",
+  "notes": "Self-tests: the worst interpreter per platform is printed; a platform with no runner report is printed as a hollow dot, not as a pass."
+ }
+}
