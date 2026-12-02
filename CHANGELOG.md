@@ -14,7 +14,7 @@ First public release.
 - 331 bundled Python entry-point scripts that compute values and check delivered files, each with a self-test.
 - `tools/run_self_tests.py` to run every self-test, and `tools/check_skills.py` for the frontmatter limits and manifest versions.
 - CI that runs the self-tests on Linux, Windows and macOS under Python 3.10 and 3.13, validates the plugin, and redraws the README status strip.
-- The README banner, launch-film poster and badges in `assets/`; the two launch films are attached to the GitHub release.
+- The README banner and badges in `assets/`; the 60-second launch film is attached to the GitHub release.
 
 [Unreleased]: https://github.com/etleba/skills-for-motion/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/etleba/skills-for-motion/releases/tag/v1.0.0
