@@ -4,7 +4,7 @@ All notable changes to this project are recorded here, newest first. The format 
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-02
+## [1.0.0] - 2026-12-04
 
 First public release.
 

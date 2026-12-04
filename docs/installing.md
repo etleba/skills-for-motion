@@ -8,7 +8,13 @@ Every route is marked with one of three labels:
 - **Used by the maintainer**: the maintainer uses the plugin there day to day; no automated check runs there.
 - **Documented by the host, not tested with this pack**: the host's documentation says it loads `SKILL.md` folders or installs from a repository. The commands are taken from those pages, not run against this pack.
 
-Only Claude Code has anything validated, and only the following: `claude plugin validate` passes on the marketplace and on the plugin (in CI with Claude Code 2.1.334, including `--profile directory --strict`), and a sandboxed `marketplace add` from a local clone followed by `install` listed 24 skills, 0 agents, 0 hooks and 0 MCP servers (Claude Code 2.1.330). The GitHub-hosted form (`etleba/skills-for-motion`) was not run before publication; the install was validated from a local clone with Claude Code 2.1.330. The maintainer also uses the plugin in claude.ai and Cowork (**used by the maintainer**).
+Only Claude Code has anything validated, and only the following:
+
+- `claude plugin validate` passes on the marketplace and on the plugin in CI with Claude Code 2.1.334, including `--profile directory --strict` (job "plugin validate and repository rules" in the [CI run on the release commit `9b1d30c`](https://github.com/etleba/skills-for-motion/actions/runs/46999045859)).
+- The terminal commands `claude plugin marketplace add` and then `claude plugin install skills-for-motion@skills-for-motion` installed plugin 1.0.0 with 24 skills from GitHub on 4 December 2026, on Windows 11 with Claude Code 2.1.334 and a fresh configuration folder each time, both unpinned (`etleba/skills-for-motion`, which follows `main`: it fetched `main` at `87b59a6`, one commit after the v1.0.0 tag) and pinned (`etleba/skills-for-motion#v1.0.0`, which fetched the tag's commit `9b1d30c`).
+- The `skills` CLI installed the 24 skills for Claude Code once on Windows 11 (see its section below).
+
+The 4 December runs are recorded in [run-records-2026-12-04.md](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md) (runs 1 to 3). The `/plugin` slash-command form was not run, and the GitHub-hosted form was not run on Linux or macOS. The maintainer also uses the plugin in claude.ai and Cowork (**used by the maintainer**).
 
 The skills follow the open Agent Skills format ([specification](https://agentskills.io/specification)): a `SKILL.md` with `name` and `description` front matter, plus optional `scripts/`, `references/` and `assets/`. The pack also sets `license` and `compatibility` in each `SKILL.md`; `compatibility` declares the Python version, packages and binaries that skill's scripts need.
 
@@ -20,7 +26,7 @@ The skills live at `plugins/skills-for-motion/skills/<name>/`, not at the reposi
 
 ## Claude Code
 
-Status: **validated here** (local-clone form), see above.
+Status: **validated here** for the terminal `claude plugin marketplace add` and `claude plugin install` lines (from GitHub, unpinned and `#v1.0.0`, on Windows only), see above. The `/plugin` lines, `--scope project`, `update` and `--plugin-dir` were not run.
 
 ```text
 /plugin marketplace add etleba/skills-for-motion
@@ -30,10 +36,10 @@ Status: **validated here** (local-clone form), see above.
 ```bash
 claude plugin marketplace add etleba/skills-for-motion
 claude plugin install skills-for-motion@skills-for-motion
-claude plugin install skills-for-motion@skills-for-motion --scope project    # prompts collaborators
+claude plugin install skills-for-motion@skills-for-motion --scope project    # prompts collaborators; untested
 claude plugin marketplace add etleba/skills-for-motion#v1.0.0                # pin a tag
-claude plugin update skills-for-motion@skills-for-motion                     # third-party marketplaces do not auto-update by default
-claude --plugin-dir ./skills-for-motion/plugins/skills-for-motion            # one session only
+claude plugin update skills-for-motion@skills-for-motion                     # third-party marketplaces do not auto-update by default; untested
+claude --plugin-dir ./skills-for-motion/plugins/skills-for-motion            # one session only; untested
 ```
 
 The one-step form `claude plugin install skills-for-motion --marketplace etleba/skills-for-motion` is documented for Claude Code 2.1.292 and later. Sources: [discover plugins](https://code.claude.com/docs/en/discover-plugins), [skills](https://code.claude.com/docs/en/skills), [plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces). Read 2026-11-21.
@@ -52,12 +58,15 @@ Status: **documented by the host, not tested with this pack** (copying into `~/.
 
 ## Cross-host: the `skills` CLI
 
-Status: **documented by the tool, not tested with this pack**. The `npx skills add` command was not executed here; its discovery logic was read from its source (vercel-labs/skills at commit 57217cf, package 1.9.0, needs Node.js 22.20 or later). By that reading it finds this pack through the marketplace entry's local `source` and lists 24 skills.
+Status: **validated here** for the first command below only, on Windows only ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 3); the other commands are **documented by the tool, not tested with this pack**. On 4 December 2026 that command, run in an empty directory on Windows 11 (Node.js v26.13.1, npx 11.20.0), wrote the 24 skills into `.claude/skills` in that directory and a `skills-lock.json` recording ref `v1.0.0` and commit `9b1d30c`. The version of the `skills` package that `npx` fetched in that run was not recorded. `-y -a claude-code` skips the interactive prompts; the interactive form, other agents, Linux and macOS were not run. Its discovery logic was read from its source (vercel-labs/skills at commit 57217cf, package 1.9.0, needs Node.js 22.20 or later). By that reading it finds this pack through the marketplace entry's local `source` and lists 24 skills.
 
 ```bash
+# Run on 4 December 2026, Windows 11 (cmd), in an empty directory: installs the 24 skills for Claude Code
+npx --yes skills add etleba/skills-for-motion@v1.0.0 -y -a claude-code
+# Untested with this pack:
 npx skills add etleba/skills-for-motion --list
 npx skills add etleba/skills-for-motion --skill '*' -a claude-code -a codex -a cursor -a github-copilot -a gemini-cli -a opencode
-npx skills add etleba/skills-for-motion@v1.0.0 --skill '*'      # pinned
+npx skills add etleba/skills-for-motion@v1.0.0 --skill '*'      # pinned; untested
 ```
 
 By default it symlinks each agent's folder to one copy; add `--copy` to copy. It sends anonymous telemetry unless `DISABLE_TELEMETRY=1` or `DO_NOT_TRACK=1` is set; that is the tool's behaviour, not this pack's. Source: [github.com/vercel-labs/skills](https://github.com/vercel-labs/skills), read 2026-11-21.

@@ -21,7 +21,7 @@ The banner is a 24-second loop in which each skill rebuilds the same wordmark in
 
 ## Install
 
-In Claude Code:
+In Claude Code (untested):
 
 ```text
 /plugin marketplace add etleba/skills-for-motion
@@ -37,13 +37,15 @@ claude plugin install skills-for-motion@skills-for-motion
 
 The skills then appear as `/skills-for-motion:<skill>`, for example `/skills-for-motion:timing-and-easing`. Updates arrive only when the maintainer raises `version` in both manifests; run `claude plugin update skills-for-motion@skills-for-motion` to fetch them.
 
-This install was validated from a local clone with Claude Code 2.1.330: it listed 24 skills and no agents, hooks or MCP servers. CI validates the marketplace and the plugin with Claude Code 2.1.334, including the checks Anthropic's plugin directory runs. The GitHub-hosted form above has not yet been run from a clean profile.
+CI validates the marketplace and the plugin with Claude Code 2.1.334, including the checks Anthropic's plugin directory runs ([CI run on the v1.0.0 commit](https://github.com/etleba/skills-for-motion/actions/runs/46999045859)).
+
+On 4 December 2026 the terminal commands above were run from an empty Claude Code configuration with Claude Code 2.1.334 on Windows 11, and installed plugin 1.0.0 with 24 skills; the `/plugin` form has not been run ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 1). They follow `main`, which can move ahead of the release: that day they fetched commit [87b59a6](https://github.com/etleba/skills-for-motion/commit/87b59a6e65493d74b69bbdc0c0dad92a320bfab4), one commit after v1.0.0. To get exactly the v1.0.0 release, add the marketplace with `claude plugin marketplace add etleba/skills-for-motion#v1.0.0` instead; in a separate run that day, from its own empty configuration, it fetched the release commit, [9b1d30c](https://github.com/etleba/skills-for-motion/commit/9b1d30c9b3ac9fa790ac5aa83e5b6905b256aa61), and installed plugin 1.0.0 with 24 skills ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 2). In a third run, in an empty directory, `npx --yes skills add etleba/skills-for-motion@v1.0.0 -y -a claude-code` wrote the 24 skills under `.claude/skills` in the current directory and recorded v1.0.0 (commit 9b1d30c) in its `skills-lock.json` ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 3).
 
 The scripts ship inside the installed plugin, and the agent runs them from there. To run a script yourself, use a clone of this repository (see [First use](#first-use)).
 
 **Requirements** (for the bundled scripts; the skills themselves are Markdown and need nothing):
 
-- Python 3.10 or newer; `requirements.txt` does not install on 3.9 or older (Pillow 12 needs 3.10). Some systems call the interpreter `python3`; use that name wherever this README says `python`.
+- Python 3.10 or newer: `requirements.txt` asks for `Pillow>=12.3`, and Pillow 12.3.0 needs Python 3.10 or newer according to its PyPI metadata; installing on 3.9 was not tried. Some systems call the interpreter `python3`; use that name wherever this README says `python`.
 - The packages in [`requirements.txt`](requirements.txt): numpy, Pillow and SciPy are required (19 scripts crash without SciPy); fontTools and imageio-ffmpeg are needed only by specific scripts. The lower bounds in the file (numpy 1.26, Pillow 12.3, SciPy 1.11, fontTools 4.60.2, imageio-ffmpeg 0.4.9) pass every self-test on Python 3.10 and have no known advisories, except Pillow 12.3, the newest Pillow for Python 3.10: its known advisories are fixed in Pillow 13, which needs Python 3.11 (see [SECURITY.md](SECURITY.md)).
 - `ffmpeg` and `ffprobe` on your `PATH` for some encode and decode scripts. Without them, four `coordinate-motion` self-tests (`cut_detect`, `delivery_spec`, `overlay_export`, `review_sheet`) exit 1 with a "NOT RUN" error; the runner lists them as needs-optional-dep, and only `--strict` fails the run.
 - A locally installed Chrome, Edge or Chromium for browser capture, found automatically; `browser_frame_capture.py` also takes `--browser` or `BROWSER_EXE`, and `rendered_state_check.py` reads `BROWSER`. The bundled scripts do not use Playwright. `lpips`, `torch` and `DISTS` are optional and not installed by default; `image_similarity.py` reports those checks as NOT RUN without them.
@@ -65,11 +67,15 @@ You do not call the skills by name. Describe the job and the agent picks a skill
 
 You can also run a script yourself, from a clone of this repository. Many scripts read a JSON file and print JSON; others are subcommand tools that take files, frame folders or options and write SVG, frames or encodes. Every script has `--help` and a self-test (`--self-test`; eight use a `self-test` subcommand instead).
 
+These commands were run on Windows 11 in Cygwin's bash (GNU bash 5.3.15, x86_64-pc-cygwin) with the Windows build of Python 3.15.2, whose virtual environments keep their activation script in `.venv/Scripts` ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 5); other bash builds on Windows, including Git for Windows' bash, are untested. On Linux and macOS, use `source .venv/bin/activate` as the fourth line instead; that route has not been run from a clean environment.
+
+If the activation line does not match your system, bash cannot find the script: on Windows, `source .venv/bin/activate` reported `.venv/bin/activate: No such file or directory` ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 4). Before you run the `pip` line, run the activation line again with the path for your system, `source .venv/bin/activate` on Linux and macOS or `source .venv/Scripts/activate` in bash on Windows. If pip has already run, activate the environment and run the `pip` line again.
+
 ```bash
 git clone https://github.com/etleba/skills-for-motion.git
 cd skills-for-motion
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+source .venv/Scripts/activate          # Linux/macOS (untested): source .venv/bin/activate; Windows PowerShell (untested): .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
@@ -87,7 +93,7 @@ Set-Content -Encoding ascii ease.json '{"x1":0.2,"y1":0,"x2":0,"y2":1,"samples":
 python plugins/skills-for-motion/skills/timing-and-easing/scripts/bezier_profile.py ease.json --pretty
 ```
 
-Output, an excerpt of the real JSON (about 190 lines; `...` marks what is trimmed; run on Linux, Python 3.13):
+Output, an excerpt of the real JSON (192 lines; `...` marks what is trimmed), from the bash commands above in a fresh clone on Windows 11 with Python 3.15.2 on 4 December 2026, at commit 87b59a6, one commit after v1.0.0 ([run records](https://github.com/etleba/skills-for-motion/releases/download/v1.0.0/run-records-2026-12-04.md), run 6):
 
 ```json
 {
