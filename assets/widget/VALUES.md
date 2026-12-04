@@ -1,6 +1,6 @@
 # Skills for Motion: observed values
 
-Observed 3 December 2026 from [this self-test run](https://github.com/etleba/skills-for-motion/actions/runs/46999045859) at commit `9b1d30c9b3ac`.
+Observed 4 December 2026 from [this self-test run](https://github.com/etleba/skills-for-motion/actions/runs/47449680993) at commit `0d6f1f899d5d`.
 
 - Skills: 24
 - Scripts (self-test entry points): 331
