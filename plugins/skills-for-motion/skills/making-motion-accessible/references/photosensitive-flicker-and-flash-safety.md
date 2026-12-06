@@ -28,7 +28,7 @@ A whole-frame mean luminance, a single maximum frame difference or keyframe valu
 ## Procedure
 
 1. Render or export the delivered file. Screen the file people will see (the encoded video, the GIF, the APNG), at its real frame rate and timing. Keyframes and source projects hide flicker added by blur, noise, temporal dithering, alpha-edge chatter and encoding.
-2. Run `scripts/flash_luminance_audit.py` on it: `flash_luminance_audit.py cut.mp4 --display-css 1920x1080 --map worst.png`. For a folder of stills give `--fps` or `--durations`. Transparent images are composited over each `--background` (white and black by default). A loop is replayed across its seam automatically (`--plays 0` forces it).
+2. Run `scripts/flash_luminance_audit.py` on it: `flash_luminance_audit.py cut.mp4 --display-css 1920x1080 --map worst.png`. For a folder of stills give `--fps` or `--durations`. Transparent images are composited over each `--background` (white and black by default). A loop is replayed across its seam automatically (`--plays 0` forces it). Frames are screened at full resolution by default. `--analysis-width` is faster, but downscaling blends flashing edges into their surroundings and moved the measured area by up to about 10% on Trace Center's test media, so a result within 80–120% of the limit at reduced width carries `near-limit-at-reduced-resolution` and needs a full-resolution rerun.
 3. Read `backgrounds.<colour>.general` and `.red`: the largest number of transitions in a window, flashes per second, flashing area in CSS px against the limit, the bounding box of the worst region and its time. `--map` writes a picture of where flashing pixels sit (red for general, blue for red flashes), so the cause can be found.
 4. Correct at the source (below), re-export, and screen again. A fix that passes in the project and fails after the encode is not a fix.
 5. Screen every delivered size and crop. A smaller export can flash a larger share of its picture; a larger display scales the flashing area up. Use `--display-css` for the real display, and for a projection or installation derive the 10-degree field from viewing distance (the field is about 17.5% of the viewing distance across) and pass it as `--field-css` in CSS px.
@@ -41,6 +41,7 @@ When no frames exist yet, the script reads two authored forms. `series.json` hol
 |---|---|---|
 | FAIL `general-flash` or `red-flash` | seven or more transitions in a second over more than the area limit | correct at the source and rescreen |
 | WARN `...-below-area-limit` | the rate is exceeded but only in a region under the limit | allowed by the area exception; remove it where the message can be sent another way, and check the region is not larger on other displays |
+| WARN `near-limit-at-reduced-resolution` | `--analysis-width` was used and the area is within 80–120% of the limit | rerun without `--analysis-width` before relying on the verdict |
 | WARN `...-warned-context` | over the limit inside a context given with `--warned-context` | confirm the four conditions above; the tool cannot see the warning |
 | PASS | no pixel exceeded three flashes a second over the limit | screening result only |
 

@@ -84,6 +84,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  pse-benchmark:
+    name: flash screen against Trace Center's pse-test-media
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # traceRERC/pse-test-media (BSD-3-Clause), pinned; bump deliberately and re-read KNOWN_DISAGREEMENTS.
+      PSE_TEST_MEDIA_COMMIT: ef78542aad496827f25064f57aaf13d6a741ba75
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Fetch the benchmark at the pinned commit
+        run: |
+          git init --quiet pse-test-media
+          git -C pse-test-media fetch --quiet --depth 1 https://github.com/traceRERC/pse-test-media.git "$PSE_TEST_MEDIA_COMMIT"
+          git -C pse-test-media checkout --quiet FETCH_HEAD
+
+      - name: Screen the WCAG area and alternating-transition sets
+        run: python tools/pse_benchmark.py pse-test-media --json results/pse-benchmark.json
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pse-benchmark
+          path: results/pse-benchmark.json
+          if-no-files-found: warn
+          retention-days: 30
+
   plugin-validate:
     name: plugin validate and repository rules
     runs-on: ubuntu-latest
