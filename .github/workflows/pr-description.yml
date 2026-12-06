@@ -1,0 +1,61 @@
+name: pr-description
+
+# Fails a pull request whose description drops a heading of .github/PULL_REQUEST_TEMPLATE.md,
+# or whose description or commit messages link a private claude.ai page (project, session,
+# chat or share) or carry a Claude-Session trailer. Deterministic and free, so it runs on
+# every edit; the judgement calls are left to claude-review.yml and the maintainer.
+#
+# It runs with `pull_request`, so a fork's run gets a read-only token and no secrets, and it
+# runs nothing from the pull request except the checker below: a pull request that edits the
+# checker is visible in the diff, and REVIEW.md tells the reviewer to flag it.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: description and commits
+    # Bots (Dependabot's monthly action updates) write their own descriptions without the
+    # template's headings; their commits are generated too.
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # list the pull request's commits
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Collect the commit messages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail # a failed API read fails the step instead of checking no commits
+          : > "$RUNNER_TEMP/commits.txt"
+          page=1
+          while :; do
+            n=$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100&page=$page" \
+                  --jq '.[] | .commit.message + "\n---commit---"' | tee -a "$RUNNER_TEMP/commits.txt" | { grep -c '^---commit---$' || true; })
+            [ "$n" -lt 100 ] && break
+            page=$((page + 1))
+          done
+
+      - name: Check the description and commit messages
+        env:
+          # Passed through the environment, never interpolated into the script.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python3 tools/check_pr_body.py --self-test
+          python3 tools/check_pr_body.py --commits-file "$RUNNER_TEMP/commits.txt"

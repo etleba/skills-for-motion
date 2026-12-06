@@ -12,6 +12,7 @@ All notable changes to this project are recorded here, newest first. The format 
 ### Added
 
 - `tools/pse_benchmark.py` and a `pse-benchmark` CI job that screen the WCAG area and alternating-transition sets of Trace Center's pse-test-media (pinned commit) and fail on any unexpected disagreement. Four videos built on masks `f011` and `f012` in `area_patterns/25pct_341x256` are listed as known disagreements: their largest 341 × 256 window holds 21,282 and 21,402 px, below the 21,824 px limit.
+- Pull requests are reviewed by Claude against the new `REVIEW.md` (`.github/workflows/claude-review.yml`), and a `pr-description` check fails descriptions that drop the template's headings or link private claude.ai pages (`tools/check_pr_body.py`).
 
 ## [1.0.0] - 2026-12-04
 
