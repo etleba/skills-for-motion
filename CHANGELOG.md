@@ -4,6 +4,10 @@ All notable changes to this project are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Pull requests are reviewed by Claude against the new `REVIEW.md` (`.github/workflows/claude-review.yml`), and a `pr-description` check fails descriptions that drop the template's headings or link private claude.ai pages (`tools/check_pr_body.py`).
+
 ## [1.0.0] - 2026-12-04
 
 First public release.

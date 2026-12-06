@@ -118,6 +118,17 @@ There is one maintainer, working on this in their own time. One maintainer answe
 
 Nothing here is a service level. A polite comment on a pull request that has had no reply is welcome and will be read. A change may be declined because it does not fit the project, even if it is good work; the reason will be given. Reviews comment on the work, never the person.
 
+Two automated checks help. The `pr-description` check fails when the description drops a heading of the template, or when the description or a commit message links a private claude.ai page (a project, session, chat or share link) or carries a `Claude-Session:` trailer: those name private work and lead nowhere for readers. Run it yourself with `python tools/check_pr_body.py --body-file description.md`. Claude then reviews the pull request against [REVIEW.md](REVIEW.md) and leaves inline comments and one summary; it runs by itself on pull requests from branches of this repository, and on a pull request from a fork once the maintainer comments `@claude review`. Its comments are suggestions for the maintainer as much as for you, and the maintainer decides. If your change touches security, do not describe the problem in the pull request: use the private route in [SECURITY.md](SECURITY.md).
+
+### Setting up the Claude review (maintainer)
+
+`.github/workflows/claude-review.yml` needs one way to reach the Claude API; the Claude GitHub App is not needed, because the workflow uses its own short-lived token.
+
+- **API key:** add a repository secret named `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, New repository secret). Use a key from a Claude Console workspace with a spend limit, made for this repository only.
+- **Workload identity federation** (no stored key): in the Claude Console, register the issuer `https://token.actions.githubusercontent.com`, create a service account and a federation rule whose subject starts with `repo:etleba/skills-for-motion:`, then add repository variables (not secrets) `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and `ANTHROPIC_SERVICE_ACCOUNT_ID`. If both are set, the secret wins.
+
+Under Settings, Actions, General, "Approval for running fork pull request workflows from contributors", choose "Require approval for all external contributors", so a fork's other workflow runs wait for you; the review itself never runs a fork's code.
+
 ## Versioning and releases
 
 Claude Code and other hosts cache a plugin by its `version`. Users receive an update **only when the version number changes** in the marketplace entry and the plugin manifest, so a merged change reaches no one until the next release. For that reason contributors do not bump the version in a pull request; the maintainer does it at release time.
