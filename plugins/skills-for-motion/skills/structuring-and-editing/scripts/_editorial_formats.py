@@ -69,7 +69,10 @@ def _finish(cut: dict[str, Any]) -> dict[str, Any]:
     end = 0
     for tr in cut["tracks"]:
         for it in tr["items"]:
-            end = max(end, it["rec_out"])
+            # a transition overlaps its neighbours and takes no time of its own (OTIO Track duration); one
+            # hanging past the last clip reaches into handles, not into the programme
+            if it["kind"] != "transition":
+                end = max(end, it["rec_out"])
     cut["duration"] = end
     for tr in cut["tracks"]:
         tr["items"].sort(key=lambda it: (it["rec_in"], it["rec_out"], it["kind"] != "transition"))
@@ -296,13 +299,54 @@ def _otio_media(clip: dict[str, Any]) -> tuple[str, tuple[Fraction, Fraction] | 
     return str(target), ((avail[0], avail[0] + avail[1]) if avail else None), (avail[2] if avail else None)
 
 
+# Legacy schema names OpenTimelineIO still reads (src/opentimelineio/typeRegistry.cpp).
+_OTIO_ALIASES = {"Sequence": "Track", "Filler": "Gap", "SerializeableCollection": "SerializableCollection"}
+
+
+def _schema(obj: Any) -> str:
+    """OTIO_SCHEMA with a legacy name mapped to its current one, version kept: 'Sequence.1' -> 'Track.1'."""
+    raw = str((obj or {}).get("OTIO_SCHEMA", "")) if isinstance(obj, dict) else ""
+    name, _, version = raw.partition(".")
+    name = _OTIO_ALIASES.get(name, name)
+    return f"{name}.{version}" if version else name
+
+
+def _otio_duration(item: dict[str, Any]) -> tuple[Fraction, Fraction] | None:
+    """An item's duration as (value, rate), as OTIO's Item.duration() gives it: the trimmed range, which is the
+    source_range when set and otherwise the available range (item.h). Time effects do not change it."""
+    sr = _range(item.get("source_range"), _schema(item) + ".source_range")
+    if sr:
+        return sr[1], sr[2]
+    return _otio_available(item)
+
+
+def _otio_available(item: dict[str, Any]) -> tuple[Fraction, Fraction] | None:
+    schema = _schema(item)
+    if schema.startswith("Clip"):
+        _, avail, avail_rate = _otio_media(item)
+        return (avail[1] - avail[0], avail_rate) if avail and avail_rate else None
+    if schema.startswith("Track") or schema.startswith("Stack"):
+        total, rate = Fraction(0), None
+        for ch in item.get("children", []) or []:
+            if _schema(ch).startswith("Transition"):
+                continue
+            d = _otio_duration(ch)
+            if d is None:
+                return None
+            rate = rate or d[1]
+            seconds = d[0] / d[1]
+            total = total + seconds if schema.startswith("Track") else max(total, seconds)
+        return (total * rate, rate) if rate else None
+    return None
+
+
 def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
     if not isinstance(obj, dict) or not str(obj.get("OTIO_SCHEMA", "")).startswith("Timeline"):
         raise InputError("expected an OpenTimelineIO Timeline.1 document (OTIO_SCHEMA Timeline.1)")
     notes: list[str] = []
     gst = obj.get("global_start_time")
     stack = obj.get("tracks") or {}
-    tracks_raw = [t for t in stack.get("children", []) if str(t.get("OTIO_SCHEMA", "")).startswith("Track")]
+    tracks_raw = [t for t in stack.get("children", []) if _schema(t).startswith("Track")]
     if not tracks_raw:
         raise InputError("the OTIO timeline has no tracks")
     rate: Fraction | None = parse_rate(fps) if fps is not None else None
@@ -334,7 +378,7 @@ def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
         children = tr.get("children", [])
         placed: list[dict[str, Any]] = []
         for idx, ch in enumerate(children):
-            schema = str(ch.get("OTIO_SCHEMA", ""))
+            schema = _schema(ch)
             if schema.startswith("Transition"):
                 tin, trate = _rt(ch.get("in_offset"), "Transition.in_offset")
                 tout, _ = _rt(ch.get("out_offset"), "Transition.out_offset")
@@ -348,8 +392,17 @@ def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
                 notes.append(f"nested {schema.split('.')[0]} '{ch.get('name', '')}' at {float(pos):.0f} frames is not flattened; render or flatten it in the editor before conform")
             sr = _range(ch.get("source_range"), schema + ".source_range")
             if sr is None:
-                notes.append(f"{schema} '{ch.get('name', '')}' has no source_range; skipped")
-                continue
+                # OTIO's trimmed range falls back to the available range when source_range is unset
+                fallback = _otio_available(ch)
+                if fallback is None:
+                    notes.append(f"{schema} '{ch.get('name', '')}' has neither a source_range nor an available range; skipped")
+                    continue
+                start = Fraction(0)
+                if schema.startswith("Clip"):
+                    _, avail, _ = _otio_media(ch)
+                    start = avail[0] if avail else Fraction(0)
+                sr = (start, fallback[0], fallback[1])
+                notes.append(f"{schema} '{ch.get('name', '')}' has no source_range; used its available range ({float(fallback[0]):g} frames), as OTIO does")
             src_start, src_dur, src_rate = sr
             speed = Fraction(1)
             for eff in ch.get("effects", []) or []:
@@ -358,9 +411,9 @@ def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
                     speed = Fraction(str(eff.get("time_scalar", 1))) if not es.startswith("FreezeFrame") else Fraction(0)
                 elif es.startswith("TimeEffect") or "TimeWarp" in es:
                     notes.append(f"clip '{ch.get('name', '')}' has a non-linear time effect ({es}); its speed ramp is not represented")
+            # OTIO: a time warp changes the speed of the media, not the item's duration in its parent
+            # (Item::duration() is the trimmed range). time_scalar 2.0 keeps the length and uses twice the media.
             dur_tl = src_dur / src_rate * rate
-            if speed > 0:
-                dur_tl = dur_tl / speed
             rec_in = _to_frames(pos, "clip position", notes)
             rec_out = _to_frames(pos + dur_tl, "clip duration", notes)
             if schema.startswith("Gap"):
@@ -372,7 +425,8 @@ def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
             media, avail, avail_rate = _otio_media(ch)
             ident, dup = _unique(seen, mid or name)
             si = _to_frames(src_start, "source_range.start_time", notes)
-            so = _to_frames(src_start + src_dur, "source_range end", notes)
+            # media consumed: duration x time_scalar; a freeze frame holds one source frame
+            so = _to_frames(src_start + src_dur * speed, "source_range end", notes) if speed > 0 else si + 1
             av = (None, None)
             if avail and avail_rate:
                 k = src_rate / avail_rate
@@ -384,7 +438,7 @@ def parse_otio(obj: Any, fps: Any = None) -> dict[str, Any]:
             for mk in ch.get("markers", []) or []:
                 mr = _range(mk.get("marked_range"), "marker")
                 if mr:
-                    frame = rec_in + _to_frames((mr[0] - src_start) / src_rate * rate / (speed if speed > 0 else 1), "marker", notes)
+                    frame = rec_in + _to_frames((mr[0] - src_start) / src_rate * rate, "marker", notes)
                     cut["markers"].append({"name": str(mk.get("name", "")), "rec": frame, "duration": 0, "color": str(mk.get("color", "")), "note": str(((mk.get("metadata") or {}).get("note", "")))})
             out_items.append(c)
             placed.append(c)
@@ -556,6 +610,20 @@ def parse_xmeml(text: str, fps: Any = None) -> dict[str, Any]:
     return _finish(cut)
 
 
+_OTIO_NONFINITE = re.compile(r'"(?:\\.|[^"\\])*"|(-?)\b(Inf|Infinity|NaN)\b')
+
+
+def load_otio_json(text: str) -> Any:
+    """Parse .otio JSON as OTIO does (RapidJSON kParseNanAndInfFlag): bare Inf, Infinity and NaN, signed, are
+    numbers. Python's json takes Infinity and NaN but not Inf; tokens inside strings are left alone."""
+    def fix(m: re.Match[str]) -> str:
+        if m.group(2) is None:
+            return m.group(0)
+        word = "NaN" if m.group(2) == "NaN" else "Infinity"
+        return ("-" if m.group(1) else "") + word
+    return json.loads(_OTIO_NONFINITE.sub(fix, text))
+
+
 def load_cut(path: str | Path, fps: Any = None, start_tc: str | None = None, drop: bool | None = None) -> dict[str, Any]:
     """Read any supported editorial file, or a normalised cut-list JSON, into a cut dict."""
     fmt = detect_format(path)
@@ -564,7 +632,7 @@ def load_cut(path: str | Path, fps: Any = None, start_tc: str | None = None, dro
     if fmt == "edl":
         return parse_edl(Path(path).read_text(encoding="utf-8-sig", errors="replace"), fps, start_tc, drop)
     if fmt == "otio":
-        return parse_otio(json.loads(Path(path).read_text(encoding="utf-8-sig")), fps)
+        return parse_otio(load_otio_json(Path(path).read_text(encoding="utf-8-sig")), fps)
     if fmt == "xmeml":
         return parse_xmeml(Path(path).read_text(encoding="utf-8-sig"), fps)
     data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
