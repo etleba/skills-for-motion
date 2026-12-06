@@ -4,6 +4,14 @@ All notable changes to this project are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- `flash_luminance_audit.py` now screens frames at full resolution by default. At the old default analysis width of 480 px, downscaling blended flashing edges into their surroundings and moved the measured flashing area by up to about 10% (mostly downwards), so fails near the area limit could read as passes. Against Trace Center's pse-test-media WCAG area sets it agreed with 20 of 36 videos at 480 px, and with all 32 whose labels it can reproduce at full resolution. `--analysis-width` still trades accuracy for speed; results within 80–120% of the limit at reduced width now carry a `near-limit-at-reduced-resolution` warning. `--smooth` is measured in analysis pixels, so a value chosen for the old default covers a quarter of the area at 1920 px. To keep full resolution affordable, single-play inputs are streamed rather than held in memory, opaque frames are tracked once for all backgrounds, the one-second history is bit-packed, sRGB decoding uses a lookup table with identical values, and pixel states are recomputed only where the picture changed: about 0.1–0.2 s per 1920 × 1080 frame on one core.
+
+### Added
+
+- `tools/pse_benchmark.py` and a `pse-benchmark` CI job that screen the WCAG area and alternating-transition sets of Trace Center's pse-test-media (pinned commit) and fail on any unexpected disagreement. Four videos built on masks `f011` and `f012` in `area_patterns/25pct_341x256` are listed as known disagreements: their largest 341 × 256 window holds 21,282 and 21,402 px, below the 21,824 px limit.
+
 ## [1.0.0] - 2026-12-04
 
 First public release.
