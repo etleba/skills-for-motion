@@ -112,7 +112,9 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         with:
-          # Either an API key secret or workload identity federation; see CONTRIBUTING.md.
+          # One of: a Claude subscription token (the maintainer's setup), an API key secret,
+          # or workload identity federation; see CONTRIBUTING.md. Unset ones are empty.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           anthropic_federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
           anthropic_organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}

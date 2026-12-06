@@ -122,10 +122,11 @@ Two automated checks help. The `pr-description` check fails when the description
 
 ### Setting up the Claude review (maintainer)
 
-`.github/workflows/claude-review.yml` needs one way to reach the Claude API; the Claude GitHub App is not needed, because the workflow uses its own short-lived token.
+`.github/workflows/claude-review.yml` needs one way to reach Claude; the Claude GitHub App is not needed, because the workflow uses its own short-lived token. Set exactly one of these.
 
-- **API key:** add a repository secret named `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions, New repository secret). Use a key from a Claude Console workspace with a spend limit, made for this repository only.
-- **Workload identity federation** (no stored key): in the Claude Console, register the issuer `https://token.actions.githubusercontent.com`, create a service account and a federation rule whose subject starts with `repo:etleba/skills-for-motion:`, then add repository variables (not secrets) `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and `ANTHROPIC_SERVICE_ACCOUNT_ID`. If both are set, the secret wins.
+- **Claude subscription** (what this repository uses): in a terminal on your own machine, run `claude setup-token`, sign in in the browser it opens, then run `gh secret set CLAUDE_CODE_OAUTH_TOKEN --repo etleba/skills-for-motion` and paste the token when it asks. Reviews then count against your Claude plan's usage rather than an API bill. The token lasts about a year; repeat both commands when reviews start failing to authenticate.
+- **API key:** add a repository secret named `ANTHROPIC_API_KEY` (a key that starts `sk-ant-api`), ideally from a Claude Console workspace with a spend limit.
+- **Workload identity federation** (no stored key): in the Claude Console, register the issuer `https://token.actions.githubusercontent.com`, create a service account and a federation rule whose subject starts with `repo:etleba/skills-for-motion:`, then add repository variables (not secrets) `ANTHROPIC_FEDERATION_RULE_ID`, `ANTHROPIC_ORGANIZATION_ID` and `ANTHROPIC_SERVICE_ACCOUNT_ID`.
 
 Under Settings, Actions, General, "Approval for running fork pull request workflows from contributors", choose "Require approval for all external contributors", so a fork's other workflow runs wait for you; the review itself never runs a fork's code.
 
