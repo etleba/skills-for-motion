@@ -11,8 +11,8 @@
    "MAC": "331/331"
   },
   "version": "1.0.0",
-  "observed_at": "2026-12-05T01:27:26+00:00",
-  "observed_label": "5 DEC 2026",
+  "observed_at": "2026-12-06T14:01:29+00:00",
+  "observed_label": "6 DEC 2026",
   "pythons": {
    "MAC": [
     "3.10.11",
@@ -28,15 +28,15 @@
    ]
   },
   "source": {
-   "run": "https://github.com/etleba/skills-for-motion/actions/runs/47461027482",
-   "commit": "17873d4965961c9b676b521dcb7bf0660c02a48a"
+   "run": "https://github.com/etleba/skills-for-motion/actions/runs/47657987773",
+   "commit": "7e577593597406b40f41f025129cd58d358ecfc4"
   }
  },
  "evidence_state": "current",
  "clocks": {
   "event_at": null,
-  "observed_at": "2026-12-05T01:27:26+00:00",
-  "generated_at": "2026-12-05T01:27:42+00:00",
+  "observed_at": "2026-12-06T14:01:29+00:00",
+  "generated_at": "2026-12-06T14:01:44+00:00",
   "delivered_at": null,
   "expires_at": null
  },
@@ -127,7 +127,7 @@
      "pass": 331
     },
     "partial": 1,
-    "flaky": 1,
+    "flaky": 0,
     "not_passing": []
    }
   },
