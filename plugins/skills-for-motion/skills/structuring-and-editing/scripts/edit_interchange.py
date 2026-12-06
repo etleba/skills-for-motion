@@ -21,7 +21,7 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-from _editorial_formats import detect_format, load_cut, parse_edl, parse_otio, parse_xmeml, write_edl
+from _editorial_formats import detect_format, load_cut, load_otio_json, parse_edl, parse_otio, parse_xmeml, write_edl
 from _narrative_io import (InputError, drop_count, emit, exit_code, finding, frames_to_tc, guard_output, main_guard,
                            parse_rate, rate_text, status_of, tc_to_frames, write_text_atomic)
 
@@ -176,13 +176,30 @@ M2   REELA    012.0        01:00:20:00
                 {"OTIO_SCHEMA": "Transition.1", "name": "x", "transition_type": "SMPTE_Dissolve",
                  "in_offset": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 6.0}, "out_offset": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 6.0}},
                 {"OTIO_SCHEMA": "Clip.1", "name": "sh030_slow", "effects": [{"OTIO_SCHEMA": "LinearTimeWarp.1", "time_scalar": 0.5}],
-                 "source_range": {"OTIO_SCHEMA": "TimeRange.1", "start_time": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 87120.0}, "duration": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 24.0}}}]}]}}
+                 "source_range": {"OTIO_SCHEMA": "TimeRange.1", "start_time": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 87120.0}, "duration": {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": 48.0}}}]}]}}
     oc = parse_otio(otio)
     oi = oc["tracks"][0]["items"]
     assert oi[0]["id"] == "S010" and oi[0]["available_in"] == 86400
     assert [i["kind"] for i in oi] == ["clip", "transition", "clip"], [i["kind"] for i in oi]
     assert (oi[1]["rec_in"], oi[1]["rec_out"]) == (42, 54)
-    assert (oi[2]["rec_in"], oi[2]["rec_out"], oi[2]["speed"]) == (48, 96, 0.5)
+    # OTIO: time_scalar changes the media speed, not the item's duration (Item::duration() is the trimmed range)
+    assert (oi[2]["rec_in"], oi[2]["rec_out"], oi[2]["src_in"], oi[2]["src_out"], oi[2]["speed"]) == (48, 96, 87120, 87144, 0.5), oi[2]
+    rt = lambda v: {"OTIO_SCHEMA": "RationalTime.1", "rate": 24.0, "value": v}
+    tr24 = lambda st, d: {"OTIO_SCHEMA": "TimeRange.1", "start_time": rt(st), "duration": rt(d)}
+    legacy = load_otio_json("""{"OTIO_SCHEMA": "Timeline.1", "name": "legacy", "metadata": {"a": Inf, "b": -Inf, "c": NaN, "d": "Inf, NaN"},
+      "tracks": {"OTIO_SCHEMA": "Stack.1", "children": [{"OTIO_SCHEMA": "Sequence.1", "kind": "Video", "children": []}]}}""")
+    assert legacy["metadata"]["a"] == float("inf") and legacy["metadata"]["b"] == float("-inf") and legacy["metadata"]["d"] == "Inf, NaN"
+    legacy["tracks"]["children"][0]["children"] = [
+        {"OTIO_SCHEMA": "Clip.1", "name": "trimmed", "source_range": tr24(10, 12)},
+        {"OTIO_SCHEMA": "Filler.1", "source_range": tr24(0, 6)},
+        {"OTIO_SCHEMA": "Clip.1", "name": "untrimmed", "media_reference": {"OTIO_SCHEMA": "ExternalReference.1", "target_url": "B.mov", "available_range": tr24(100, 8)}},
+        {"OTIO_SCHEMA": "Clip.1", "name": "held", "effects": [{"OTIO_SCHEMA": "FreezeFrame.1", "time_scalar": 0}], "source_range": tr24(40, 5)}]
+    lc = parse_otio(legacy)
+    li = lc["tracks"][0]["items"]
+    assert [i["kind"] for i in li] == ["clip", "gap", "clip", "clip"], li
+    assert (li[2]["rec_in"], li[2]["rec_out"], li[2]["src_in"], li[2]["src_out"]) == (18, 26, 100, 108), li[2]
+    assert (li[3]["rec_in"], li[3]["rec_out"], li[3]["src_in"], li[3]["src_out"], li[3]["speed"]) == (26, 31, 40, 41, 0.0), li[3]
+    assert lc["duration"] == 31, lc["duration"]
     xml = """<?xml version="1.0"?><xmeml version="4"><sequence><name>SELFTEST_V1</name><rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate>
 <timecode><rate><timebase>24</timebase><ntsc>FALSE</ntsc></rate><string>01:00:00:00</string><displayformat>NDF</displayformat></timecode>
 <media><video><track>
@@ -194,7 +211,7 @@ M2   REELA    012.0        01:00:20:00
     xi = xc["tracks"][0]["items"]
     assert xc["start_frame"] == 86400 and xi[1]["rec_in"] == 48 and abs(xi[1]["speed"] - 0.5) < 1e-9 and xi[0]["available_out"] == 1000
     assert detect_format.__name__ == "detect_format"
-    print(json.dumps({"tool": TOOL, "status": "PASS", "checked": ["drop-frame facts", "EDL dissolve and M2", "EDL round trip", "OTIO transition and time warp",
+    print(json.dumps({"tool": TOOL, "status": "PASS", "checked": ["drop-frame facts", "EDL dissolve and M2", "EDL round trip", "OTIO transition and time warp", "OTIO legacy names, non-finite JSON, available-range fallback, freeze frame",
                                                                   "xmeml retime", "cut-list schema"]}))
     return 0
 

@@ -4,6 +4,10 @@ All notable changes to this project are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- `structuring-and-editing`: the OpenTimelineIO reader now follows OTIO's own semantics, checked against the 13 files in OTIO's `tests/sample_data`. A `LinearTimeWarp` changes how fast the media plays, not the clip's length in the timeline (a 0.5 slow-down used to double the record length and shift every later clip). A clip without a `source_range` uses its media's available range instead of being dropped. Bare `Inf` and `NaN` in metadata no longer stop the file loading, and the legacy schema names `Sequence` and `Filler` read as `Track` and `Gap`. A transition hanging past the last clip no longer adds to the cut's duration.
+
 ## [1.0.0] - 2026-12-04
 
 First public release.
