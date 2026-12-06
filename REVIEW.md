@@ -1,6 +1,6 @@
 # How pull requests are reviewed
 
-This file tells the automated reviewer (Claude, run by `.github/workflows/claude-review.yml`) what to check and how to report it. People are welcome to read it too: it is the same standard the maintainer reviews against. The reviewer always reads this file from the default branch, never from the pull request, so a pull request cannot change the rules it is reviewed under.
+This file tells the automated reviewer (Claude, run by `.github/workflows/claude-review.yml`) what to check and how to report it. People are welcome to read it too: it is the same standard the maintainer reviews against. The reviewer always reads this file from the default branch, never from the pull request. A pull request that changes the review workflow or the description checker is flagged for the maintainer to read by hand (see section 1), because those files take effect on the pull request that changes them.
 
 The reviewer comments. It never approves, merges, closes, labels or pushes; those stay with the maintainer.
 

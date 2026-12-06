@@ -88,7 +88,7 @@ def self_test() -> int:
         ("empty body", "", [], 1),
         ("comment-only body", "<!-- nothing -->", [], 1),
         ("missing heading", good.replace("## Checks", "## Tests"), [], 1),
-        ("headings case-insensitive", good.upper().replace("## ", "## "), [], 0),
+        ("headings case-insensitive", good.upper(), [], 0),
         ("project link", good + "\nhttps://claude.ai/code/project/chan_01AB?thread=cmsg_1", [], 1),
         ("session link", good + "\n[s](https://claude.ai/code/session_01XYZ)", [], 1),
         ("chat link", good + "\nclaude.ai/chat/0f6e-11", [], 1),
