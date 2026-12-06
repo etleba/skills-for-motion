@@ -11,14 +11,17 @@ The screen follows the WCAG 2.2 definitions of the general flash and red flash t
 - more than three flashes (seven or more opposing transitions) in any one-second window is a flash
   violation unless the flashing area is small: the area limit is 25% of a 10-degree field, estimated as
   25% of a 341 x 256 CSS pixel rectangle (21,824 CSS px) placed anywhere on the displayed picture.
-Frames are tracked pixel by pixel on each review background. A looping animation is replayed across its
-seam. Pixel tracking does not apply the exception for fine balanced patterns (white noise, checkerboards
+Frames are tracked pixel by pixel on each review background, at full resolution unless --analysis-width
+asks for less: downscaling blends flashing edges into their surroundings and moves the measured area by
+several per cent, so a reduced-resolution result near the limit is reported for a full-resolution rerun.
+Full resolution costs roughly 0.1-0.2 s per 1920 x 1080 frame on one core (less where the picture is still).
+A looping animation is replayed across its seam. Pixel tracking does not apply the exception for fine balanced patterns (white noise, checkerboards
 below 0.1 degree); --smooth applies it by box-filtering first, and that choice needs a person to confirm.
 This is a screening tool, not a certified analysis (for example Harding FPA).
 
 Modes (chosen from the input):
   flash_luminance_audit.py frames.gif | video.mp4 | FOLDER [--fps N | --durations 100,100,...]
-        [--background "#ffffff,#000000"] [--display-css 1280x720] [--field-css 341x256] [--analysis-width 480]
+        [--background "#ffffff,#000000"] [--display-css 1280x720] [--field-css 341x256] [--analysis-width N]
         [--plays N] [--max-flashes 3] [--red-basis linear|encoded] [--smooth PX] [--map worst.png]
         [--warned-context "stated context"] [--output report.json [--force]]
   flash_luminance_audit.py series.json    regions / samples of {t seconds, luminance 0..1, rgb, area_fraction}
@@ -50,15 +53,31 @@ DARKER_BELOW = 0.8
 RED_RATIO = 0.8
 RED_UV = 0.2
 EPS_MS = 1e-6  # transitions exactly one window apart do not share a window
+# Below full resolution the measured area drifted by up to about 10% on Trace Center's pse-test-media area
+# sets (mostly downwards); results within this band of the limit are flagged for a full-resolution rerun.
+NEAR_LIMIT_BAND = (0.8, 1.2)
 
 
 # ---------------------------------------------------------------- pixel states
 
+_LUT = []
+
+
+def _linear_lut():
+    """srgb_to_linear for every 8-bit code value, computed once."""
+    import numpy as np
+    if not _LUT:
+        _LUT.append(srgb_to_linear(np.arange(256, dtype=np.float64) / 255.0))
+    return _LUT[0]
+
+
 def pixel_state(rgb, red_basis="linear"):
     """Per pixel: relative luminance, saturated-red flag and CIE 1976 u'v' chromaticity."""
     import numpy as np
-    rgb = rgb.astype(np.float64)
-    lin = srgb_to_linear(rgb / 255.0)
+    if rgb.dtype == np.uint8:
+        lin = _linear_lut()[rgb]  # the same values as srgb_to_linear(rgb / 255.0), looked up
+    else:
+        lin = srgb_to_linear(rgb.astype(np.float64) / 255.0)
     r, g, b = lin[..., 0], lin[..., 1], lin[..., 2]
     luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
     x = 0.4124564 * r + 0.3575761 * g + 0.1804375 * b
@@ -67,8 +86,8 @@ def pixel_state(rgb, red_basis="linear"):
     safe = np.where(denom > 1e-12, denom, 1.0)
     u = np.where(denom > 1e-12, 4.0 * x / safe, WHITE_UV[0])
     v = np.where(denom > 1e-12, 9.0 * luminance / safe, WHITE_UV[1])
-    channel = rgb if red_basis == "encoded" else lin
-    total = channel.sum(axis=2)
+    channel = rgb.astype(np.float64) if red_basis == "encoded" else lin
+    total = channel.sum(axis=-1)
     red = (total > 0) & (channel[..., 0] / np.where(total > 0, total, 1.0) >= RED_RATIO)
     return luminance, red, u, v
 
@@ -115,9 +134,28 @@ class FlashTracker:
         self.map = {}
         self.flash_frames = {k: 0 for k in ("general", "red")}
 
+    def _states(self, rgb):
+        """pixel_state for this frame, recomputed only where the picture changed (motion graphics are mostly still)."""
+        import numpy as np
+        prev = getattr(self, "_prev", None)
+        if prev is not None and prev[0].shape == rgb.shape:
+            changed = np.any(rgb != prev[0], axis=2)
+            n = int(np.count_nonzero(changed))
+            if n == 0:
+                return prev[1]
+            if n < changed.size // 2:
+                states = tuple(a.copy() for a in prev[1])
+                for target, part in zip(states, pixel_state(rgb[changed], self.red_basis)):
+                    target[changed] = part
+                self._prev = (rgb, states)
+                return states
+        states = pixel_state(rgb, self.red_basis)
+        self._prev = (rgb, states)
+        return states
+
     def feed(self, t, rgb):
         import numpy as np
-        lum, red, u, v = pixel_state(rgb, self.red_basis)
+        lum, red, u, v = self._states(rgb)
         shape = lum.shape
         if self.ext is None:
             self.ext = lum.copy()
@@ -143,10 +181,13 @@ class FlashTracker:
             self.ref_red = np.where(red_t, red, self.ref_red)
         for kind, mask in (("general", general), ("red", red_t)):
             queue, counts = self.queues[kind], self.counts[kind]
-            queue.append((t, mask))
+            # a second of full-resolution masks is kept bit-packed: 1/8 of the memory of bool arrays
+            queue.append((t, np.packbits(mask, axis=None) if mask.any() else None))
             counts += mask
             while queue and queue[0][0] <= t - self.window_ms + EPS_MS:
-                counts -= queue.popleft()[1]
+                packed = queue.popleft()[1]
+                if packed is not None:
+                    counts -= np.unpackbits(packed, count=mask.size).reshape(shape).astype(np.int16)
             peak = int(counts.max())
             record = self.worst[kind]
             if peak > record["max_transitions"]:
@@ -190,21 +231,42 @@ def screen_frames(timeline, backgrounds, display_css=None, field_css=FIELD_CSS, 
     plays = info.get("plays", 1) if plays is None else plays
     limit_px = LIMIT_CSS_PX * scale * scale
     trackers = {"#%02x%02x%02x" % bg: FlashTracker(scale, field_px, window_ms, max_flashes, red_basis) for bg in backgrounds}
-    frames = list(timeline)
-    if not frames:
-        raise ValueError("the input produced no frames")
+    if plays == 1:
+        # one play needs no replay, so frames are streamed rather than held (full-resolution video is large)
+        planned = ((t, rgba) for t, _, rgba in timeline)
+    else:
+        frames = list(timeline)
+        if not frames:
+            raise ValueError("the input produced no frames")
+        planned = _plan_frames(frames, plays, window_ms)
+    labels = ["#%02x%02x%02x" % bg for bg in backgrounds]
     first_rgb = {}
     count = 0
-    for t, rgba in _plan_frames(frames, plays, window_ms):
+    # While every frame so far is opaque, the backgrounds cannot differ, so only the first one is tracked; at the
+    # first frame with transparency its state is copied to the others and each is tracked from then on.
+    shared = len(backgrounds) > 1
+    for t, rgba in planned:
         count += 1
-        for bg in backgrounds:
-            label = "#%02x%02x%02x" % bg
+        if shared and int(rgba[..., 3].min()) < 255:
+            import copy
+            for label in labels[1:]:
+                trackers[label] = copy.deepcopy(trackers[labels[0]])
+            shared = False
+        for bg, label in zip(backgrounds, labels):
+            if shared and label != labels[0]:
+                first_rgb.setdefault(label, first_rgb[labels[0]])
+                continue
             rgb = composite_over(rgba, bg)
             if smooth > 1:
                 rgb = np.rint(box_filter(rgb, smooth)).astype(np.uint8)
             if label not in first_rgb:
                 first_rgb[label] = rgb
             trackers[label].feed(t, rgb)
+    if count == 0:
+        raise ValueError("the input produced no frames")
+    if shared:
+        for label in labels[1:]:
+            trackers[label] = trackers[labels[0]]
     findings, results = [], {}
     transitions_needed = 2 * int(max_flashes) + 1
     for label, tracker in trackers.items():
@@ -239,6 +301,16 @@ def screen_frames(timeline, backgrounds, display_css=None, field_css=FIELD_CSS, 
                                             "applies, but avoid it where the same message can be sent another way",
                                             background=label, area_css_px=round(area_css, 1), bbox_px=w["bbox"]))
         results[label] = result
+    reduced = analysis_w < source_w
+    if reduced:
+        near = sorted({kind for label in results for kind in ("general", "red")
+                       if results[label][kind]["max_transitions_in_window"] >= transitions_needed
+                       and NEAR_LIMIT_BAND[0] <= results[label][kind]["flashing_area_fraction_of_limit"] <= NEAR_LIMIT_BAND[1]})
+        if near:
+            findings.append(finding("WARN", "near-limit-at-reduced-resolution",
+                                    f"{' and '.join(near)} flashing area is within {NEAR_LIMIT_BAND[0]:.0%}-{NEAR_LIMIT_BAND[1]:.0%} "
+                                    f"of the limit at {analysis_w} px analysis width (source {source_w} px); rerun without "
+                                    "--analysis-width before relying on the verdict", kinds=near))
     notes = list(info.get("notes", []))
     notes.append("screening proxy for the WCAG 2.2 thresholds; not a certified photosensitive-epilepsy analysis")
     report = {"tool": "flash_luminance_audit", "mode": "frames", "source": info["source"], "format": info.get("format"),
@@ -486,6 +558,36 @@ def _self_test():
     frames = [(t, d, a) for t, d, a in frames]
     smooth = screen_frames(Timeline({"source": "synthetic", "format": "synthetic", "source_size": [200, 150], "analysis_size": [200, 150], "plays": 1}, iter(frames)), white, smooth=2)
     assert plain["status"] == "FAIL" and smooth["status"] == "PASS", (plain["status"], smooth["status"])
+    # the area is exact at full resolution: 21,900 flashing px fails and 21,750 passes against 21,824
+    def rect_blink(w, h, size=(200, 150), source=None, count=12):
+        frames = []
+        for i in range(count):
+            arr = np.zeros((size[1], size[0], 4), np.uint8)
+            arr[..., 3] = 255
+            if i % 2:
+                arr[:h, :w, :3] = 255
+            frames.append((i * 100.0, 100.0, arr))
+        return Timeline({"source": "synthetic", "format": "synthetic", "source_size": list(source or size),
+                         "analysis_size": list(size), "plays": 1}, iter(frames))
+    over = screen_frames(rect_blink(150, 146), white)
+    under = screen_frames(rect_blink(150, 145), white)
+    assert over["status"] == "FAIL" and under["status"] == "WARN", (over["findings"], under["findings"])
+    assert over["backgrounds"]["#ffffff"]["general"]["flashing_area_css_px"] == 21900.0
+    # below full resolution, a result near the limit asks for a full-resolution rerun
+    near = screen_frames(rect_blink(74, 74, source=(400, 300)), white)
+    assert any(f["code"] == "near-limit-at-reduced-resolution" for f in near["findings"]), near["findings"]
+    assert not any(f["code"] == "near-limit-at-reduced-resolution" for f in over["findings"])
+    # opaque frames are tracked once; transparency arriving later still splits the backgrounds correctly
+    frames = []
+    for i in range(14):
+        arr = np.full((150, 200, 4), 255, np.uint8)
+        if i >= 2:
+            arr[..., 3] = 0 if i % 2 else 255
+        frames.append((i * 100.0, 100.0, arr))
+    mixed = screen_frames(Timeline({"source": "synthetic", "format": "synthetic", "source_size": [200, 150],
+                                    "analysis_size": [200, 150], "plays": 1}, iter(frames)), [(255, 255, 255), (0, 0, 0)])
+    assert mixed["backgrounds"]["#000000"]["general"]["max_flashes_per_second"] >= 3.5, mixed["backgrounds"]
+    assert mixed["backgrounds"]["#ffffff"]["general"]["max_transitions_in_window"] == 0, mixed["backgrounds"]
     series = analyse_series({"regions": {"main": [{"t": i * 0.1, "luminance": 0.1 if i % 2 == 0 else 0.9} for i in range(12)]},
                              "display_css": [1024, 768]})
     assert series["status"] == "FAIL", series
@@ -493,7 +595,8 @@ def _self_test():
     assert events["status"] == "FAIL", events
     return {"status": "PASS", "checks": ["large blink FAIL", "warned context WARN", "small blink WARN", "3 flashes PASS", "3.5 flashes FAIL",
                                           "red flash FAIL", "bright pair PASS", "ramp PASS", "slow loop PASS", "fast loop seam FAIL",
-                                          "checkerboard FAIL, smoothed PASS", "series FAIL", "events FAIL"]}
+                                          "checkerboard FAIL, smoothed PASS", "exact area at the limit", "near-limit flag below full resolution",
+                                          "opaque-then-transparent backgrounds", "series FAIL", "events FAIL"]}
 
 
 def main():
@@ -506,7 +609,9 @@ def main():
     parser.add_argument("--background", default="#ffffff,#000000", help="review backgrounds that transparent pixels are composited over")
     parser.add_argument("--display-css", help="size in CSS px at which the picture is shown, e.g. 1280x720 (default: its own size)")
     parser.add_argument("--field-css", default="341x256", help="10-degree field in CSS px (default 341x256)")
-    parser.add_argument("--analysis-width", type=int, default=480, help="scale frames to this width before analysis (default 480)")
+    parser.add_argument("--analysis-width", type=int, default=None,
+                        help="scale frames to this width before analysis (default: full resolution); faster, but the "
+                             "measured area moves by several per cent, and results near the limit are flagged")
     parser.add_argument("--plays", type=int, help="override the play count; 0 means loop forever")
     parser.add_argument("--max-flashes", type=int, default=3, help="flashes allowed in one second (default 3)")
     parser.add_argument("--red-basis", choices=["linear", "encoded"], default="linear")

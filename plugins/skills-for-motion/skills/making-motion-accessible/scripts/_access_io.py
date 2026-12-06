@@ -362,6 +362,8 @@ def open_timeline(source, fps=None, durations=None, pattern="*.png", analysis_wi
 def composite_over(rgba, background):
     """Composite an RGBA uint8 array over an (r, g, b) background; returns an RGB uint8 array."""
     import numpy as np
+    if rgba.dtype == np.uint8 and rgba[..., 3].min() == 255:
+        return np.ascontiguousarray(rgba[..., :3])  # opaque: the background cannot show
     alpha = rgba[..., 3:4].astype(np.float64) / 255.0
     rgb = rgba[..., :3].astype(np.float64)
     bg = np.array(background, dtype=np.float64)
