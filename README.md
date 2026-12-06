@@ -178,7 +178,7 @@ Alternatives you may already know: your host's built-in design or animation skil
 
 ## Status and versions
 
-This is 1.0.0. Security fixes go to the latest 1.x release ([SECURITY.md](SECURITY.md)). Changes are listed in [CHANGELOG.md](CHANGELOG.md) and known limitations in [docs/known-limitations.md](docs/known-limitations.md).
+This is 1.0.0. Security fixes go to the latest 1.x release ([SECURITY.md](SECURITY.md)). Changes are listed in [CHANGELOG.md](CHANGELOG.md) and known limitations in [docs/known-limitations.md](docs/known-limitations.md). New versions are published as [GitHub releases](https://github.com/etleba/skills-for-motion/releases); you can choose to hear about them from the **Watch** menu at the top right of this repository's GitHub page ([GitHub's guide to repository watch settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository)).
 
 Self-tests, run by CI on Linux, Windows and macOS under Python 3.10 and 3.13 with the packages in `requirements.txt` and ffmpeg installed: all 331 entry-point scripts passed `--self-test` (one, `image_similarity.py`, reports two optional checks as NOT RUN). Measured earlier on Linux: with the standard library only, 196 passed; with numpy and Pillow only, 305. The full account is in [docs/scripts.md](docs/scripts.md).
 
