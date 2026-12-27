@@ -75,7 +75,7 @@ Skills live in `plugins/skills-for-motion/skills/<skill-name>/`:
 - `name`: at most 64 characters, lowercase letters, digits and single hyphens, and identical to the folder name (the [Agent Skills specification](https://agentskills.io/specification) requires this).
 - `description`: at most 1024 characters, and it must say **when to use** the skill and **when not to** (name the neighbouring skill that owns the excluded work, where one exists; `tools/check_skills.py` checks only that a "not for" part is present). The description is what an agent reads to decide whether to load the skill, so it is the most important text in the folder.
 - `license` is present, and `compatibility` states the Python version, packages and binaries the skill's scripts need (the tool does not check this one; it is checked in review).
-- Keep `SKILL.md` under 500 lines where possible; move detail into `references/` and link it. (One skill is currently over: `coordinate-motion/SKILL.md` is 643 lines; shortening it is a welcome contribution.)
+- Keep `SKILL.md` under 500 lines where possible; move detail into `references/` and link it.
 - Every file in `references/` and `assets/` is linked from `SKILL.md` or from another reference, so that it can be found.
 
 **Scripts**

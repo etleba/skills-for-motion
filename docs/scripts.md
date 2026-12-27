@@ -90,7 +90,6 @@ Result on one machine (Linux, 2 workers), identical on Python 3.10 and 3.13:
 - `animating-icons-and-badges/scripts/compact_motion_builder.py` uses a fixed 3 px rise, so at small sizes its motion is close to a fade.
 - `making-motion-interactive/scripts/browser_frame_capture.py` works around a Chrome 153 headless hang: the first `Page.captureScreenshot` after seeking an animation that has been running is sometimes never answered, so the script re-asks after 3 s (up to three times) and bounds every DevTools read by its deadline. Before this workaround its live-capture self-test failed in this project's Linux test container; after it, the self-test passed 25 of 25 standalone runs (15 on Python 3.13, 10 on 3.10) and in both full runs.
 - Three self-tests depend on SciPy and do not skip without it: `animating-logos/scripts/mark_size_ladder.py`, `developing-looks/scripts/lookdev_builder.py` and `developing-looks/scripts/quality_diagnosis.py`.
-- `coordinate-motion/SKILL.md` is 643 lines, about 20k tokens when invoked.
 
 ## What a self-test proves, and what it does not
 

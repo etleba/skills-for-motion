@@ -4,7 +4,7 @@ All 24 skills in Skills for Motion v1.0.0, grouped by family. Each skill is a fo
 
 The "when to use" and "when not to" lines are taken from each skill's own `description` field, which is what a host reads to decide whether to load the skill. For a whole project, start with [`coordinate-motion`](../plugins/skills-for-motion/skills/coordinate-motion/SKILL.md); for a single question, go straight to the specialist.
 
-Token cost, as reported by `claude plugin details` (Claude Code 2.1.330, estimates): about 3.9k tokens of skill descriptions are always loaded; invoking one skill costs roughly 3.2k to 6.3k tokens, and `coordinate-motion` about 20k.
+Token cost, as reported by `claude plugin details` (Claude Code 2.1.330, estimates): about 3.9k tokens of skill descriptions are always loaded; invoking one skill costs roughly 3.2k to 6.3k tokens. `coordinate-motion` is about 2.5k (its characters divided by four), plus 1k to 3k for the file of the phase it is in.
 
 ## The coordinator
 
@@ -15,9 +15,11 @@ The conductor: runs a whole motion project from brief through directions, experi
 - **When to use it.** When someone wants a finished motion piece or system (animation, explainer, title or logo sting, kinetic type, character, data, 3D, procedural or interactive motion) that more than one motion skill should shape, or asks where to start, and when work in one motion skill reaches a question another owns.
 - **When not to.** Not for a single value, diagnosis, check or conversion one motion skill answers (an easing, a GIF artefact, SVG to Lottie): go straight to that skill.
 - **Scripts.** 7 entry-point scripts.
-- **Size.** `SKILL.md` is 643 lines, about 20k tokens when invoked (the longest of the 24).
+- **Size.** `SKILL.md` is about 100 lines and stays loaded; each phase has its own file in `references/`, and `workspace.py status` names the one to read.
+- **Showcase by default.** A finished piece is made to nine checkable tests unless you ask for something plainer.
+- **Receipts.** Whoever builds a piece loads the skills itself and leaves a receipt for each; `workspace.py check` fails when one is missing, empty or untrue.
 - **Accessibility is opt-in here.** The coordinator builds or checks accessibility only when the brief asks for it (its `SKILL.md` records a silent brief as "not requested"), so ask for it explicitly if the piece needs it.
-- **Files.** [`SKILL.md`](../plugins/skills-for-motion/skills/coordinate-motion/SKILL.md)
+- **Files.** [`SKILL.md`](../plugins/skills-for-motion/skills/coordinate-motion/SKILL.md), [`references/`](../plugins/skills-for-motion/skills/coordinate-motion/references), [`assets/`](../plugins/skills-for-motion/skills/coordinate-motion/assets), [`scripts/`](../plugins/skills-for-motion/skills/coordinate-motion/scripts)
 
 
 ## Direction and foundations
