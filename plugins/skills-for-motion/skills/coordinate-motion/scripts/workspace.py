@@ -408,6 +408,10 @@ def run_script(ws, piece, agent, skill, script, args):
     row = next((r for r in builds(md)[0] if r["piece"] == piece), None)
     if not row:
         raise ValueError(f"no piece {piece!r} in the Builds table of project.md")
+    if skill != "coordinate-motion" and skill not in SKILLS:
+        raise ValueError(f"no skill {skill!r}: use coordinate-motion or one of {', '.join(SKILLS)}")
+    if re.search(r"[/\\:]", script):
+        raise ValueError(f"give the script's name only, not a path: {script!r}. It is run from {skill}'s own scripts folder")
     lib = library(md)
     folder = HERE if skill == "coordinate-motion" else (lib or Path("missing")) / skill / "scripts"
     if not (folder / script).is_file() or script.startswith("_"):
@@ -471,6 +475,8 @@ def change_problems(text, name):
         if last and at - last[0] > NEW_GAP + 0.05 and not last[1]:
             out.append(f"{name}: nothing new for the viewer from {last[0]:g} to {at:g} s and no hold reason")
         last = (at, r.get("hold reason", ""))
+    if rows and rows[-1].get("new for the viewer", "").strip().lower() != "end":
+        out.append(f"{name}: the last row must be the time the piece ends, with 'end' under New for the viewer")
     return out if rows else [f"{name}: no rows under ## Changes"]
 
 
@@ -1108,13 +1114,28 @@ def self_test():
         for words in ("manifest.json", "nothing is happening on the first frame", "from 0.5 to 4 s and no hold reason",
                       "VIEWERS 0 of 2"):
             assert words in msgs, (words, msgs)
+        open_end = " ".join(change_problems(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | |\n", "x"))
+        assert "the last row must be the time the piece ends" in open_end, open_end
+        stall = " ".join(change_problems(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | |\n| 7 | End | | |\n", "x"))
+        assert "from 1.5 to 7 s and no hold reason" in stall and "last row" not in stall, stall
         cl.write_text(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | time to read the name |\n| 4 | end | | |\n")
         (ws / "07-rendering/manifest.json").write_text("{}")
         for n in "ab":
             (ws / f"09-review/viewers/{n}.md").write_text("I would have left at 3 s")
         r = check(ws)
         assert r["status"] == "WARN" and {f["code"] for f in r["findings"] if f["status"] == "WARN"} == {"existing-result"}, r["findings"]
-        checks.append("showcase: a gap without a reason, a dead first frame and missing viewers are caught")
+        checks.append("showcase: a gap without a reason, a stall at the end, a dead first frame and missing viewers are caught")
+        log = ws / "receipts/film/runs.jsonl"
+        logged, real = log.read_bytes(), next(iter(sorted((lib / "animating-logos/scripts").glob("*.py")))).name
+        for skill, script in (("developing-looks", f"../../animating-logos/scripts/{real}"), ("developing-looks", f"..\\{real}"),
+                              ("../animating-logos", real), ("not-a-skill", real)):
+            try:
+                _run(ws, "film", "builder-1", skill, script, [str(ws / "project.md")])
+            except ValueError:
+                continue
+            raise AssertionError(f"ran {script} as {skill}")
+        assert log.read_bytes() == logged, "a refused run was logged"
+        checks.append("run: a path in place of a script name and an unknown skill are refused and not logged")
         _test_receipts(ws, checks)
         (ws / "project.md").write_text(md.replace("| Accessibility | not requested |", "| Accessibility | requested: captions |"),
                                        encoding="utf-8")

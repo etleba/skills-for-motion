@@ -40,7 +40,7 @@ For anything with a timeline, write `changes.md` before the lock: one row for ea
 | 7.0 | end | | |
 ```
 
-Write what a stranger would say has changed. A slow push, more of the same event, or captions advancing over an unchanged picture isn't a change. `check` fails a gap over 1.5 seconds unless the row it starts from gives a hold reason ([showcase](showcase.md), tests 3 to 5). Give each change time to land as well: a new picture shown for under about two thirds of a second usually isn't taken in, unless it is meant as a flash.
+Write what a stranger would say has changed. A slow push, more of the same event, or captions advancing over an unchanged picture isn't a change. `check` fails a gap over 1.5 seconds unless the row it starts from gives a hold reason ([showcase](showcase.md), tests 3 to 5). Finish the list with the time the piece ends and the word `end`, so the last hold is measured too. Give each change time to land as well: a new picture shown for under about two thirds of a second usually isn't taken in, unless it is meant as a flash.
 
 This list is written by hand because pixels can't answer the question. A frame-difference test finds an end hold, but it misses most of the stalls viewers name in the middle, since a slow camera move alters every pixel and says nothing new.
 
