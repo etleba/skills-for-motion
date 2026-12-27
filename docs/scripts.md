@@ -1,6 +1,6 @@
 # Scripts
 
-Version described: 1.0.0. The skills bundle 331 entry-point scripts (324 in the 23 specialists, 7 in `coordinate-motion`) and 52 shared helper modules (files whose names start with `_`). Per-skill counts are in [skills.md](skills.md).
+Version described: 1.1.0. The skills bundle 331 entry-point scripts (324 in the 23 specialists, 7 in `coordinate-motion`) and 52 shared helper modules (files whose names start with `_`). Per-skill counts are in [skills.md](skills.md).
 
 ## How the scripts work
 

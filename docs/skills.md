@@ -1,6 +1,6 @@
 # Skill catalogue
 
-All 24 skills in Skills for Motion v1.0.0, grouped by family. Each skill is a folder with a `SKILL.md`, and most have `scripts/`, `references/` and `assets/`. Script counts are entry-point scripts (the ones you run); each skill also has shared helper modules that are not counted here. Totals: 331 entry-point scripts (324 in the 23 specialists, 7 in `coordinate-motion`).
+All 24 skills in Skills for Motion v1.1.0, grouped by family. Each skill is a folder with a `SKILL.md`, and most have `scripts/`, `references/` and `assets/`. Script counts are entry-point scripts (the ones you run); each skill also has shared helper modules that are not counted here. Totals: 331 entry-point scripts (324 in the 23 specialists, 7 in `coordinate-motion`).
 
 The "when to use" and "when not to" lines are taken from each skill's own `description` field, which is what a host reads to decide whether to load the skill. For a whole project, start with [`coordinate-motion`](../plugins/skills-for-motion/skills/coordinate-motion/SKILL.md); for a single question, go straight to the specialist.
 

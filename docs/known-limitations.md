@@ -1,6 +1,6 @@
 # Known limitations
 
-Version described: 1.0.0. A report of any of these is still welcome, but it won't be a surprise.
+Version described: 1.1.0. A report of any of these is still welcome, but it won't be a surprise.
 
 ## Testing and platforms
 

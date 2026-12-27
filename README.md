@@ -12,12 +12,12 @@
   <a href="docs/scripts.md"><img src="assets/badges/scripts.svg" alt="Scripts: 331 entry points. Opens the scripts guide." width="124" height="28"></a>
   <a href="https://github.com/etleba/skills-for-motion/actions/runs/46945113046"><img src="assets/badges/self-tests.svg" alt="Self-tests: 331 of 331 pass on Linux, Windows and macOS, Python 3.10 and 3.13, observed 2 December 2026. Opens the CI run." width="289" height="28"></a>
   <a href="#install"><img src="assets/badges/python.svg" alt="Python: 3.10 or newer; the self-tests pass on 3.10 and 3.13. Opens the requirements." width="137" height="28"></a>
-  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="Version: 1.0.0, as declared in the plugin manifests. Opens the changelog." width="142" height="28"></a>
+  <a href="CHANGELOG.md"><img src="assets/badges/version.svg" alt="Version: 1.1.0, as declared in the plugin manifests. Opens the changelog." width="142" height="28"></a>
 </p>
 
 The banner is a 24-second loop in which each skill rebuilds the same wordmark in turn, from hanging cloth, milled alloy and an oscilloscope trace to a marionette, one dot for each of the 331 scripts and the repository's own badges. Readers who ask for reduced motion see a still frame instead. Each badge's value matches the repository or a CI run, and each links to the page or CI run that backs it. There is also a 60-second launch film with English captions, [on ethanleebarrett.com](https://ethanleebarrett.com/#/skills-for-motion/readme) (desktop browsers) and attached to the [v1.0.0 release](https://github.com/etleba/skills-for-motion/releases/tag/v1.0.0).
 
-**Status:** v1.0.0, a first release by one maintainer, who uses it in Claude Code, claude.ai and Cowork. CI runs every script's self-test on Linux, Windows and macOS under Python 3.10 and 3.13: all 331 passed on 2 December 2026 ([self-test runs](https://github.com/etleba/skills-for-motion/actions/workflows/self-test.yml)), and the strip under [Status and versions](#status-and-versions) shows the latest run. CI also validates the plugin with Claude Code 2.1.334. No third-party use is recorded yet.
+**Status:** v1.1.0, by one maintainer, who uses it in Claude Code, claude.ai and Cowork. CI runs every script's self-test on Linux, Windows and macOS under Python 3.10 and 3.13: all 331 passed on 2 December 2026 ([self-test runs](https://github.com/etleba/skills-for-motion/actions/workflows/self-test.yml)), and the strip under [Status and versions](#status-and-versions) shows the latest run. CI also validates the plugin with Claude Code 2.1.334. No third-party use is recorded yet.
 
 ## Install
 
@@ -178,7 +178,7 @@ Alternatives you may already know: your host's built-in design or animation skil
 
 ## Status and versions
 
-This is 1.0.0. Security fixes go to the latest 1.x release ([SECURITY.md](SECURITY.md)). Changes are listed in [CHANGELOG.md](CHANGELOG.md) and known limitations in [docs/known-limitations.md](docs/known-limitations.md). New versions are published as [GitHub releases](https://github.com/etleba/skills-for-motion/releases); you can choose to hear about them from the **Watch** menu at the top right of this repository's GitHub page ([GitHub's guide to repository watch settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository)).
+This is 1.1.0. Security fixes go to the latest 1.x release ([SECURITY.md](SECURITY.md)). Changes are listed in [CHANGELOG.md](CHANGELOG.md) and known limitations in [docs/known-limitations.md](docs/known-limitations.md). New versions are published as [GitHub releases](https://github.com/etleba/skills-for-motion/releases); you can choose to hear about them from the **Watch** menu at the top right of this repository's GitHub page ([GitHub's guide to repository watch settings](https://docs.github.com/en/subscriptions-and-notifications/get-started/configuring-notifications#configuring-your-watch-settings-for-an-individual-repository)).
 
 Self-tests, run by CI on Linux, Windows and macOS under Python 3.10 and 3.13 with the packages in `requirements.txt` and ffmpeg installed: all 331 entry-point scripts passed `--self-test` (one, `image_similarity.py`, reports two optional checks as NOT RUN). Measured earlier on Linux: with the standard library only, 196 passed; with numpy and Pillow only, 305. The full account is in [docs/scripts.md](docs/scripts.md).
 

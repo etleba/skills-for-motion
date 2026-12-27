@@ -57,7 +57,7 @@ body:
     attributes:
       label: Plugin version
       description: The `version` in `.claude-plugin/plugin.json` of your installed copy, or the commit if you cloned the repository.
-      placeholder: 1.0.0
+      placeholder: 1.1.0
     validations:
       required: true
   - type: input
