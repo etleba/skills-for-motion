@@ -12,7 +12,7 @@
       "name": "skills-for-motion",
       "source": "./plugins/skills-for-motion",
       "description": "24 motion-design Agent Skills (23 specialists and a coordinator) with 331 Python scripts that compute values and check delivered files, each with a self-test.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "license": "MIT",
       "keywords": [
         "motion-design",

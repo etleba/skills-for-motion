@@ -13,7 +13,7 @@ A Claude Code marketplace (`.claude-plugin/marketplace.json`) holding one plugin
 Run from the repository root with Python 3.10 or newer and `pip install -r requirements.txt` done; ffmpeg on `PATH` for the video scripts.
 
 - One skill's self-tests: `python tools/run_self_tests.py --skill <skill-name>`. The whole suite takes a few minutes; run it when you touch `tools/`, `requirements.txt` or a helper shared across skills.
-- Repository rules: `python tools/check_skills.py`. The one warning about `coordinate-motion/SKILL.md` being over 500 lines is known; any error is yours.
+- Repository rules: `python tools/check_skills.py`. There are no known warnings; any error is yours.
 - Manifests: `claude plugin validate .`, `claude plugin validate plugins/skills-for-motion` and `claude plugin validate plugins/skills-for-motion --profile directory --strict`. CI pins Claude Code 2.1.334 (`CLAUDE_CODE_VERSION` in `.github/workflows/self-test.yml`); if you have no CLI, say so and leave these to CI.
 - A runner line reading `NOT RUN`, `PARTIAL`, `needs-optional-dep` or `FLAKY` is not a pass. Report it as it is, because the PR template asks for the summary line verbatim.
 

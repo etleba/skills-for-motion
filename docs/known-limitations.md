@@ -1,6 +1,6 @@
 # Known limitations
 
-Version described: 1.0.0. A report of any of these is still welcome, but it won't be a surprise.
+Version described: 1.1.0. A report of any of these is still welcome, but it won't be a surprise.
 
 ## Testing and platforms
 
@@ -21,7 +21,7 @@ Version described: 1.0.0. A report of any of these is still welcome, but it won'
 ## Skills
 
 - Only 3 of the 24 skill descriptions (`animating-characters`, `generating-with-ai`, `syncing-to-sound`) name a neighbouring skill for the work they exclude; the others exclude only static-only design with no temporal behaviour.
-- `coordinate-motion/SKILL.md` is 643 lines, about 20k tokens when invoked.
+- `coordinate-motion`'s receipts are written by the agent they describe. `workspace.py check` tests what they claim (names, quotations, files, logged runs), but no host tells a script which agent is running, so the agent's name is taken on trust, and copying a line from a reference shows that it was opened, not that all of it was read.
 
 ## Checks
 

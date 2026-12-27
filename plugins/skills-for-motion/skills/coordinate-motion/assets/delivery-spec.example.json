@@ -4,7 +4,7 @@
     {
       "id": "master",
       "notes": "Archive and broadcast master with straight alpha for the edit",
-      "path": "08-delivery/sting_master_4444.mov",
+      "path": "08-delivery/output/sting_master_4444.mov",
       "container": ["mov"],
       "video_codec": ["prores"],
       "prores_profile": "4444",
@@ -20,7 +20,7 @@
     {
       "id": "web",
       "notes": "Web and social cut with the mix",
-      "path": "08-delivery/sting_1080p.mp4",
+      "path": "08-delivery/output/sting_1080p.mp4",
       "container": ["mp4"],
       "video_codec": ["h264"],
       "width": 1920,
@@ -40,7 +40,7 @@
     },
     {
       "id": "readme-gif",
-      "path": "08-delivery/sting_480.gif",
+      "path": "08-delivery/output/sting_480.gif",
       "container": ["gif"],
       "width": 480,
       "rate": "25",
