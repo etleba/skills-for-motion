@@ -8,16 +8,12 @@
   "platforms": {
    "LINUX": "331/331",
    "WIN": "331/331",
-   "MAC": "331/331"
+   "MAC": null
   },
-  "version": "1.0.0",
-  "observed_at": "2026-12-21T12:22:56+00:00",
-  "observed_label": "21 DEC 2026",
+  "version": "1.1.0",
+  "observed_at": "2026-12-27T10:48:46+00:00",
+  "observed_label": "27 DEC 2026",
   "pythons": {
-   "MAC": [
-    "3.10.11",
-    "3.13.17"
-   ],
    "LINUX": [
     "3.10.22",
     "3.13.18"
@@ -28,15 +24,15 @@
    ]
   },
   "source": {
-   "run": "https://github.com/etleba/skills-for-motion/actions/runs/50799188975",
-   "commit": "0fa2033f41f91ff691698131aab5c25b7378c447"
+   "run": "https://github.com/etleba/skills-for-motion/actions/runs/52095579542",
+   "commit": "e544e365ba788162a63d5c2ca99f350e83853485"
   }
  },
  "evidence_state": "current",
  "clocks": {
   "event_at": null,
-  "observed_at": "2026-12-21T12:22:56+00:00",
-  "generated_at": "2026-12-21T12:23:15+00:00",
+  "observed_at": "2026-12-27T10:48:46+00:00",
+  "generated_at": "2026-12-27T10:49:04+00:00",
   "delivered_at": null,
   "expires_at": null
  },
@@ -54,40 +50,12 @@
   {
    "kind": "manifest",
    "locator": ".claude-plugin/marketplace.json",
-   "observed_value": "1.0.0"
+   "observed_value": "1.1.0"
   },
   {
    "kind": "manifest",
    "locator": "plugins/skills-for-motion/.claude-plugin/plugin.json",
-   "observed_value": "1.0.0"
-  },
-  {
-   "kind": "self-test-run",
-   "locator": "self-test-macos-latest-py3.10/self-test.json",
-   "observed_value": {
-    "python": "3.10.11",
-    "platform": "darwin",
-    "counts": {
-     "pass": 331
-    },
-    "partial": 1,
-    "flaky": 0,
-    "not_passing": []
-   }
-  },
-  {
-   "kind": "self-test-run",
-   "locator": "self-test-macos-latest-py3.13/self-test.json",
-   "observed_value": {
-    "python": "3.13.17",
-    "platform": "darwin",
-    "counts": {
-     "pass": 331
-    },
-    "partial": 1,
-    "flaky": 0,
-    "not_passing": []
-   }
+   "observed_value": "1.1.0"
   },
   {
    "kind": "self-test-run",
