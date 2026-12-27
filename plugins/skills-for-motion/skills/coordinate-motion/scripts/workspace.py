@@ -256,7 +256,7 @@ def elsewhere(ws, row, skill):
     for fp in (ws / "receipts").glob(f"*/{skill}.json") if skill not in row["skills"] else ():
         if fp.parent.name != row["piece"]:
             with contextlib.suppress(ValueError, KeyError, TypeError, AttributeError):
-                rec = json.loads(fp.read_text(encoding="utf-8"))
+                rec = json.loads(fp.read_text(encoding="utf-8-sig"))
                 names |= {str(n).split("/")[-1].removesuffix(".md") for n in
                           [*(r["ref"] for r in rec["read"]), *(n for s in rec["skip"] if s["reason"] for n in s["names"])]}
     return names
@@ -360,7 +360,7 @@ def check_receipts(ws, md, due_phases, only=None):
 
 def brief(ws, piece, task, force=False):
     ws = Path(ws).resolve()
-    md = (ws / "project.md").read_text(encoding="utf-8")
+    md = (ws / "project.md").read_text(encoding="utf-8-sig")
     rows, bad = builds(md)
     row = next((r for r in rows if r["piece"] == piece), None)
     if not row or bad:
@@ -404,7 +404,7 @@ def brief(ws, piece, task, force=False):
 def run_script(ws, piece, agent, skill, script, args):
     """Run a library script, pass its output and exit code through, and log the run."""
     ws = Path(ws).resolve()
-    md = (ws / "project.md").read_text(encoding="utf-8")
+    md = (ws / "project.md").read_text(encoding="utf-8-sig")
     row = next((r for r in builds(md)[0] if r["piece"] == piece), None)
     if not row:
         raise ValueError(f"no piece {piece!r} in the Builds table of project.md")
@@ -594,7 +594,7 @@ def init(ws, project, lib=None, force=False):
 
 def status(ws):
     ws = Path(ws)
-    md = (ws / "project.md").read_text(encoding="utf-8")
+    md = (ws / "project.md").read_text(encoding="utf-8-sig")
     st = phase_state(md)
     done = [p for p in PHASES if st.get(p, "").startswith("done")]
     active = next((p for p in PHASES if st.get(p, "").startswith("active")), None)
@@ -626,7 +626,7 @@ def check(ws, through="review", piece=None):
     pm = ws / "project.md"
     if not pm.is_file():
         raise ValueError(f"{pm} not found: run init first")
-    md = pm.read_text(encoding="utf-8", errors="replace")
+    md = pm.read_text(encoding="utf-8-sig", errors="replace")
     st = phase_state(md)
     if piece:  # a builder's handback: its own receipts, over every phase it covers
         due = [p for p in PHASES if "existing" not in st.get(p, "")]
@@ -663,7 +663,7 @@ def check(ws, through="review", piece=None):
             if not fp.is_file() or fp.stat().st_size == 0:
                 row["problems"].append(f"MISSING {f}")
                 continue
-            text = fp.read_text(encoding="utf-8", errors="replace")
+            text = fp.read_text(encoding="utf-8-sig", errors="replace")
             if "{{" in text and not (f == "project.md" and p == "coordinate"):
                 row["problems"].append(f"PLACEHOLDER {f}")
             if fp.suffix == ".json":
@@ -712,7 +712,7 @@ def check(ws, through="review", piece=None):
             lists = sorted((ws / "05-experiment").rglob("changes*.md"))
             for f in lists:
                 name = f.relative_to(ws).as_posix()
-                row["problems"] += [f"CHANGES {x}" for x in change_problems(f.read_text(encoding="utf-8"), name)]
+                row["problems"] += [f"CHANGES {x}" for x in change_problems(f.read_text(encoding="utf-8-sig"), name)]
             if not lists:
                 findings.append(core.finding("WARN", "no-change-list", "05-experiment/changes.md is missing: anything with a "
                                              "timeline needs it; interactive and ambient work does not"))
@@ -726,7 +726,7 @@ def check(ws, through="review", piece=None):
             row["problems"].append(f"ROUTES no conditional route is recorded for {p} under Route decisions")
         if p == "specialists" and (ws / "06-specialists/handoff.json").is_file():
             try:
-                h = json.loads((ws / "06-specialists/handoff.json").read_text())
+                h = json.loads((ws / "06-specialists/handoff.json").read_text(encoding="utf-8-sig"))
                 base = Path(h.get("base_dir", ws))
                 if not base.is_absolute():
                     row["problems"].append("handoff.json base_dir is relative: handoff_matrix.py resolves it against "
@@ -810,7 +810,7 @@ def check(ws, through="review", piece=None):
 def hash_cmd(ws, task=None, reaccept=False, verify=False):
     ws = Path(ws).resolve()
     hp = ws / "06-specialists/handoff.json"
-    h = json.loads(hp.read_text())
+    h = json.loads(hp.read_text(encoding="utf-8-sig"))
     base = Path(h.get("base_dir", ws))
     findings, changed = [], False
     tasks = h.get("tasks", [])
@@ -1082,6 +1082,8 @@ def self_test():
         assert status(ws)["phase"] == "lookdev" and status(ws)["next_stop"] == "lookdev"
         assert status(ws)["read"].endswith("phase-4-lookdev.md")
         checks.append("existing results waived with evidence; status names the phase's own file")
+        for f in (ws / "receipts/direction").glob("*.json"):  # saved with a byte-order mark, as Windows PowerShell 5.1 does
+            f.write_text(f.read_text(encoding="utf-8"), encoding="utf-8-sig")
         (t / "task.md").write_text("Build the sting from the approved boards, at 1080 by 1080, into 07-rendering/source.")
         b = Path(brief(ws, "film", t / "task.md")["brief"]).read_text(encoding="utf-8")
         for s, duty in duties(builds(md)[0][1], PHASES[4:9], lib, ws).items():
@@ -1093,6 +1095,8 @@ def self_test():
         assert "{{" not in b and "Build the sting" in b and "### 1. `developing-visuals`" in b and "animating-logos" in b
         checks.append("brief: every skill, reference and script the builder owes, by path, with the task")
         _fill(ws, "specialists")
+        hp = ws / "06-specialists/handoff.json"
+        hp.write_text(hp.read_text(encoding="utf-8"), encoding="utf-8-sig")
         assert hash_cmd(ws, "lock")["status"] == "PASS"
         assert json.loads((ws / "06-specialists/handoff.json").read_text())["tasks"][0]["deliverables"][0]["sha256"]
         (ws / "05-experiment/lock.md").write_text("# lock\n\nchanged after acceptance\n")
@@ -1118,7 +1122,8 @@ def self_test():
         assert "the last row must be the time the piece ends" in open_end, open_end
         stall = " ".join(change_problems(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | |\n| 7 | End | | |\n", "x"))
         assert "from 1.5 to 7 s and no hold reason" in stall and "last row" not in stall, stall
-        cl.write_text(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | time to read the name |\n| 4 | end | | |\n")
+        cl.write_text(head + "| 0 | the lid lifts | one | |\n| 1.5 | steam | two | time to read the name |\n| 4 | end | | |\n",
+                      encoding="utf-8-sig")
         (ws / "07-rendering/manifest.json").write_text("{}")
         for n in "ab":
             (ws / f"09-review/viewers/{n}.md").write_text("I would have left at 3 s")
