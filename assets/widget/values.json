@@ -4,12 +4,15 @@
  "platforms": {
   "LINUX": "331/331",
   "WIN": "331/331",
-  "MAC": null
+  "MAC": "331/331"
  },
  "version": "1.1.0",
- "observed_at": "2026-12-27T10:48:46+00:00",
- "observed_label": "27 DEC 2026",
+ "observed_at": "2026-12-28T13:55:47+00:00",
+ "observed_label": "28 DEC 2026",
  "pythons": {
+  "MAC": [
+   "3.13.17"
+  ],
   "LINUX": [
    "3.10.22",
    "3.13.18"
@@ -20,7 +23,7 @@
   ]
  },
  "source": {
-  "run": "https://github.com/etleba/skills-for-motion/actions/runs/52095579542",
-  "commit": "e544e365ba788162a63d5c2ca99f350e83853485"
+  "run": "https://github.com/etleba/skills-for-motion/actions/runs/52307016886",
+  "commit": "542383242f5e9dc12bc7a977e47963962158ac0f"
  }
 }
